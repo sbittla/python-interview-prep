@@ -1,0 +1,16 @@
+== validate_plan
+   s1: reference {s2} is not an earlier step
+   s2: unknown tool 'fetch'
+   s2: duplicate id
+   s2: reference {s9} is not an earlier step
+   ["plan must be an object with a non-empty 'steps' list"]
+== execute_plan
+   ExecResult(ok=True, results={'s1': 4.5, 's2': 13.5, 's3': 12.0, 's4': 25.5, 's5': '3 widgets + 1 gadget = 25.5'}, failed_step=None, error='')
+== plan, fail, replan
+   ok=True answer=13.5 plans_tried=2 model_calls=2
+   plan 1: ['step s1 failed: KeyError: "no such key \'widget\'; known: [\'price:gadget\', \'price:widget\']"']
+   plan 2: ok, results={'s1': 4.5, 's2': 13.5}
+== gives up after max_replans
+   ok=False plans_tried=2
+   plan 1: ['no JSON object found in the reply']
+   plan 2: ["s1: unknown tool 'search'"]

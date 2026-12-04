@@ -1,0 +1,13 @@
+is 'ace' a subsequence of 'abcde'? True
+is 'aec' a subsequence of 'abcde'? False
+is '' a subsequence of 'abc'? True
+is '' a subsequence of ''? True
+is 'aa' a subsequence of 'a'? False
+is 'abc' a subsequence of ''? False
+indexed query 'aaa': True
+indexed query 'brr': True
+indexed query 'cdb': True
+indexed query 'abracadabra': True
+indexed query 'abracadabraa': False
+brute force agrees: True
+minimal version: True False

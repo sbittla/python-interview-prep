@@ -24,10 +24,10 @@ Constraints
 
 Approach ladder
 ---------------
-1. Buggy  — mutate the container you are iterating over.
+1. Buggy  — mutate the container you are iterating over. O(n^2) (`remove` scans), and it skips items.
 2. Fixed  — build the kept items and assign back with slice assignment
    (`nums[:] = [...]`, keeps the same list object, O(n)); for dicts, iterate over
-   a snapshot `list(counts)` of the keys.
+   a snapshot `list(counts)` of the keys. O(n) time, O(n) extra space.
 3. Alternative — iterate backwards by index when deleting from a list
    (`for i in range(len(nums) - 1, -1, -1)`), but each `del` is O(n) → O(n^2) worst case.
 

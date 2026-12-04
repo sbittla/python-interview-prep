@@ -33,11 +33,22 @@ Hints
 - ``np.diff(np.sign(x)) != 0``.
 - ``np.maximum.accumulate`` is a running max.
 
-Approach ladder
+Approach ladder (all four tasks are O(n) or O(nd) at every rung; the rungs differ in constant
+factor and temporaries)
 ---------------
-1. Brute force — the Python loops given (O(n), but ~50-100x slower in constant factor).
-2. Improved   — ``np.vectorize`` — looks vectorised, but it is a Python loop in disguise.
-3. Optimal    — whole-array ufuncs: ``np.select``, ``einsum``, ``np.diff``, ``ufunc.accumulate``.
+1. Brute force — the Python loops given: O(n) time, O(1) extra memory, but each element costs
+   interpreted bytecode plus boxing a NumPy scalar (ex04 main() checks the C version wins).
+2. Improved   — ``np.vectorize`` (for the stateless ``piecewise``): same O(n), same per-element
+   Python call; it only broadcasts for you. Why move up from 1: tidier code, NOT speed.
+   ``np.vectorize`` cannot carry state, so for the drawdown rung 2 is
+   ``itertools.accumulate(prices, max)``: O(n) time, O(n) memory for the peaks list, the loop runs
+   in C but each step still calls ``max`` on Python objects.
+3. Optimal    — whole-array ufuncs: ``np.select`` (O(n) time, O(n) per condition and choice
+   temporary), ``einsum("ij,ij->i")`` (O(nd), no (n, d) temporary, unlike ``(A*B).sum(1)``),
+   ``s[1:] != s[:-1]`` (O(n), slices are views), ``np.maximum.accumulate`` (O(n)).
+   Why move up from 2: the per-element work runs in compiled loops. Price: O(n) temporaries,
+   and ``np.select``/``np.where`` evaluate EVERY branch on every element (so a branch like
+   ``np.log(x)`` warns on the elements it is not chosen for).
 
 Follow-ups
 ----------
@@ -48,6 +59,7 @@ Follow-ups
 from __future__ import annotations
 
 import time
+from itertools import accumulate
 
 import numpy as np
 
@@ -83,6 +95,14 @@ def running_max_drawdown_loop(prices):
         peak = max(peak, p)
         best = max(best, peak - p)
     return float(best)
+
+
+def running_max_drawdown_accumulate(prices):
+    xs = [float(p) for p in prices]
+    if not xs:
+        return 0.0
+    peaks = accumulate(xs, max)                  # running peak, one Python max() call per step
+    return max(pk - p for pk, p in zip(peaks, xs))
 
 
 # ---- vectorised ------------------------------------------------------------
@@ -144,7 +164,13 @@ def main() -> None:
     print("\n== running_max_drawdown ==")
     print("tiny example:", running_max_drawdown(np.array([3.0, 5.0, 1.0, 4.0, 0.5])))
     print("vectorised:", round(running_max_drawdown(walk), 4),
-          " loop:", round(running_max_drawdown_loop(walk), 4))
+          " loop:", round(running_max_drawdown_loop(walk), 4),
+          " itertools.accumulate:", round(running_max_drawdown_accumulate(walk), 4))
+    big_walk = 100 + np.cumsum(rng.normal(size=200_000))
+    print("maximum.accumulate faster than python loop        :",
+          _faster(running_max_drawdown, running_max_drawdown_loop, big_walk))
+    print("maximum.accumulate faster than itertools.accumulate:",
+          _faster(running_max_drawdown, running_max_drawdown_accumulate, big_walk))
     print("empty:", running_max_drawdown(np.array([])))
 
     print("\n== np.vectorize is still a loop ==")
@@ -152,6 +178,13 @@ def main() -> None:
     print("np.vectorize equal:", np.allclose(vec(x), piecewise(x)))
     print("np.select faster than np.vectorize:", _faster(piecewise, vec, x))
     print("np.select faster than python loop :", _faster(piecewise, piecewise_loop, x))
+
+    print("\n== np.where evaluates both branches ==")
+    v = np.array([-1.0, 0.0, 4.0])
+    with np.errstate(invalid="ignore", divide="ignore"):
+        print("np.where(v > 0, np.log(v), 0):", np.where(v > 0, np.log(v), 0.0))
+    safe = np.log(v, out=np.zeros_like(v), where=v > 0)
+    print("np.log(v, out=zeros, where=v>0):", safe)
 
 
 if __name__ == "__main__":

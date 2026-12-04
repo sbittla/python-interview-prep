@@ -27,17 +27,23 @@ Hints
 - softmax(z) == softmax(z - c) for any constant c. Pick c = max(z) so the largest exponent is 0.
 - Use ``keepdims=True`` so the max and the sum broadcast back along ``axis``.
 
-Approach ladder
----------------
-1. Brute force — ``exp(z) / exp(z).sum()``: overflows to inf/inf = NaN for z > ~709.
-2. Improved   — subtract the global max: fine for 1-D, wrong for batches (one row's max can
-   underflow every other row to 0/0).
-3. Optimal    — subtract the max *along the axis* with keepdims. O(n) time, O(n) space.
+Approach ladder (z has n entries in total)
+------------------------------------------
+1. Brute force — ``exp(z) / exp(z).sum()``: O(n) time and memory; ``exp`` overflows to inf for
+   z > ~709.78 (float64), giving inf/inf = NaN.
+2. Improved   — subtract the global max: O(n), fixes 1-D input. Wrong for batches: a row far below
+   the global max underflows to all zeros, giving 0/0 = NaN. Why move up from 1: no overflow.
+3. Optimal    — subtract the max *along the axis* with ``keepdims=True``: O(n) time, O(n) memory.
+   Why move up from 2: every row has its own largest exponent equal to exp(0) = 1, so every
+   denominator is >= 1: no overflow, no 0/0.
+Edge cases: a row containing -inf gets probability 0 there; a row that is ALL -inf (fully
+masked) has no valid entry and returns NaN, by design here (log-space handling: Chapter 35, §35.10).
 
 Follow-ups
 ----------
 - What does temperature do as T → 0 and T → ∞? (argmax one-hot vs uniform)
-- Why compute log-softmax directly instead of log(softmax(z))? (see Chapter 35)
+- Why compute log-softmax directly instead of log(softmax(z))? (§35.10: log-sum-exp)
+- float32 logits: exp overflows past ~88.7, so the shift matters even more.
 """
 from __future__ import annotations
 
@@ -81,6 +87,11 @@ def main() -> None:
         print("global-max version:\n", global_max_softmax(batch), sep="")
     print("per-row version   :\n", softmax(batch, axis=1), sep="")
     print("axis=0 columns sum:", softmax(batch, axis=0).sum(axis=0))
+
+    print("\n== -inf entries (masking) ==")
+    print("partly masked:", softmax(np.array([0.0, -np.inf, 0.0])))
+    with np.errstate(invalid="ignore"):
+        print("fully masked :", softmax(np.array([-np.inf, -np.inf])))
 
     print("\n== temperature ==")
     logits = np.array([2.0, 1.0, 0.1])

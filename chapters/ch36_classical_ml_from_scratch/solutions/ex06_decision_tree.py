@@ -31,10 +31,12 @@ Approach ladder
 1. Brute force split search — for every feature and every candidate threshold, partition the node
    and recompute both impurities: O(d · n²) per node.
 2. Sorted sweep — sort each feature once (O(n log n)), sweep left→right maintaining class-count
-   prefix sums; every candidate's impurity is then O(C): O(d · n log n) per node. This is how real
-   libraries do it.
-3. Histogram / binned splits (LightGBM, XGBoost "hist") — bucket each feature into ≤256 bins:
-   O(d · n) per node, used for large data.
+   prefix sums; every candidate's impurity is then O(C): O(d · n · (log n + C)) per node. Why move
+   up: the brute force re-scans the node for every threshold. This is what exact CART does.
+3. Histogram / binned splits (LightGBM, XGBoost "hist") — bucket each feature into ≤256 bins once:
+   O(d · n) per node. Why move up: no sort per node; used for large data.
+Whole tree (rung 2): the nodes at one depth partition the n samples, so training is
+O(depth · d · n · (log n + C)). Inference: O(depth) comparisons per example.
 
 Hints
 -----
@@ -42,12 +44,21 @@ Hints
 - Only positions where x_sorted[i] < x_sorted[i+1] are valid split points.
 - Information gain with entropy is the same as mutual information between the split and the label.
 
+Wrong-but-tempting
+------------------
+- Using every sample value as a threshold *including* between equal values: a "split" that
+  separates identical x values is impossible to apply at prediction time.
+- Growing to purity and reporting training accuracy (main: depth 12 → train 1.00, test 0.84).
+- Choosing splits by accuracy (misclassification rate) instead of impurity: it is flat for many
+  splits that clearly improve the node.
+
 Follow-ups
 ----------
 - Why do unpruned trees overfit? (Each leaf can isolate one sample.) Remedies: max_depth,
   min_samples_leaf, cost-complexity pruning, or ensembles (Exercise 07).
 - Regression trees: replace impurity with variance (MSE) and leaves with the mean.
-- Entropy vs Gini rarely changes the tree much; Gini avoids a log and is slightly cheaper.
+- Entropy vs Gini: both are concave and usually give similar accuracy, but the chosen splits can
+  differ (main: the root thresholds are 6.005 vs 3.915). Gini avoids a log.
 """
 from __future__ import annotations
 
@@ -114,6 +125,8 @@ def _impurity_from_counts(counts: np.ndarray, criterion: str) -> np.ndarray:
 def best_split(X: np.ndarray, y: np.ndarray, criterion: str = "entropy", features=None):
     """Sorted-sweep split search. ``features`` optionally restricts the candidate features."""
     n = len(y)
+    if n < 2:                                        # nothing to split (and no prefix rows)
+        return None
     n_classes = int(y.max()) + 1
     parent = IMPURITY[criterion](y)
     best = None

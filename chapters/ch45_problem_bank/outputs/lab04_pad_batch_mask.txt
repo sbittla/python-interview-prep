@@ -1,0 +1,17 @@
+right padding:
+  input_ids       [[5, 6, 7], [8, 0, 0], [0, 9, 0]]
+  attention_mask  [[1, 1, 1], [1, 0, 0], [1, 1, 0]]
+  position_ids    [[0, 1, 2], [0, 0, 0], [0, 1, 0]]
+left padding:
+  input_ids       [[5, 6, 7], [0, 0, 8], [0, 0, 9]]
+  attention_mask  [[1, 1, 1], [0, 0, 1], [0, 1, 1]]
+  position_ids    [[0, 1, 2], [0, 0, 0], [0, 0, 1]]
+max_len=2, truncate left, pad_id=-1:
+  input_ids       [[3, 4], [5, -1]]
+  attention_mask  [[1, 1], [1, 0]]
+  position_ids    [[0, 1], [0, 0]]
+empty batch shape: (0, 0)
+all-empty rows shape: (2, 0)
+max_len=0 shape: (1, 0)
+side='middle' -> ValueError: side and truncate must be 'left' or 'right'
+brute force and minimal agree: True

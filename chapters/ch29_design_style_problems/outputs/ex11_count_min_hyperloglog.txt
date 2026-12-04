@@ -1,0 +1,13 @@
+count-min: width=2719 depth=5 counters=13595 for 4848 distinct items, N=100000
+  item-0    true=11182  estimate=11182
+  item-1    true=5489   estimate=5492
+  item-9    true=1068   estimate=1068
+  item-999  true=8      estimate=8
+  never undercounts: True | share with error > eps*N (100): 0.0000
+
+HyperLogLog, b=10 (m=1024 registers, expected error ~3.3%):
+  true=10      estimate=      10.0  error=0.49%
+  true=1000    estimate=     988.5  error=1.15%
+  true=100000  estimate=  100190.2  error=0.19%
+  union of [0, 6000) and [4000, 10000): estimate=9315.0 (true 10000)
+  merged registers == sketch of the whole stream: True

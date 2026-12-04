@@ -1,0 +1,15 @@
+n : count
+ 0: 1
+ 1: 2
+ 2: 3
+ 3: 5
+ 4: 8
+ 5: 13
+ 6: 21
+ 7: 34
+ 8: 55
+ 9: 89
+10: 144
+n = 10000: 2090 digits, last six = 964376
+brute force agrees n<=14: True
+memoised/tabulated/minimal agree n<=300: True

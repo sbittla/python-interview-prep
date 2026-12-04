@@ -1,0 +1,8 @@
+rotate [1, 2, 3, 4, 5, 6, 7] by 3 -> [5, 6, 7, 1, 2, 3, 4]
+rotate [-1, -100, 3, 99] by 2 -> [3, 99, -1, -100]
+rotate [1, 2, 3] by 3 -> [1, 2, 3]
+rotate [1, 2, 3] by 0 -> [1, 2, 3]
+rotate [9] by 5 -> [9]
+rotate [] by 4 -> []
+rotate [1, 2, 3, 4] by 1000000001 -> [4, 1, 2, 3]
+extra-array and minimal versions agree: True

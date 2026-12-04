@@ -13,3 +13,5 @@ provinces: 2
 merged: ['Ann', 'a2@x', 'a3@x', 'a@x']
 merged: ['Ann', 'solo@x']
 merged: ['Bob', 'b@x']
+kruskal: (7, [(0, 1, 1), (1, 2, 2), (2, 3, 4)]) | prim: 7 | brute: 7
+disconnected: None None

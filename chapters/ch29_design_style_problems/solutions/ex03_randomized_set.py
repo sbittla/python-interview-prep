@@ -29,11 +29,16 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — a Python `set`; `random.choice(list(s))` is O(n) per get_random.
-2. Improved   — a list only: O(1) get_random, but O(n) membership test and removal.
+1. Set only — O(1) insert/remove, but a set cannot be indexed, so get_random must copy
+   it: `rng.choice(list(s))` is O(n) (the brute class sorts first, O(n log n), so the
+   pick is reproducible across processes). Why move up: get_random must be O(1).
+2. List only — O(1) append and O(1) `items[rng.randrange(n)]`, but `x in items` and
+   `items.remove(x)` are O(n). Why move up: insert needs a membership test and remove
+   needs the position — both O(n) without an index.
 3. Optimal    — list `items` + dict `pos[value] = index`. To remove x, copy the last
    element into x's slot, update its index, then pop the tail: O(1). The list keeps
    elements contiguous so `rng.randrange(len(items))` is a uniform O(1) pick.
+   All three operations O(1) average; O(n) space.
 
 Hints
 -----
@@ -71,6 +76,29 @@ class RandomizedSetBrute:
 
     def get_random(self) -> int:
         return self.rng.choice(sorted(self.items))      # O(n log n): sorted for determinism
+
+
+class RandomizedSetList:
+    """Rung 2: list only. O(1) get_random, O(n) insert (membership) and remove."""
+
+    def __init__(self, seed: int = 0) -> None:
+        self.rng = random.Random(seed)
+        self.items: list[int] = []
+
+    def insert(self, x: int) -> bool:
+        if x in self.items:                       # O(n) scan
+            return False
+        self.items.append(x)
+        return True
+
+    def remove(self, x: int) -> bool:
+        if x not in self.items:
+            return False
+        self.items.remove(x)                      # O(n) scan + shift
+        return True
+
+    def get_random(self) -> int:
+        return self.items[self.rng.randrange(len(self.items))]
 
 
 class RandomizedSet:

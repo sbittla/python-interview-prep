@@ -23,7 +23,7 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — try every subset, keep the largest conflict-free one. O(2^n * n) time.
+1. Brute force — try every subset, keep the largest conflict-free one. O(2^n * n log n) time.
 2. Tempting greedy rules that FAIL — earliest start, shortest duration, fewest conflicts.
 3. Optimal — sort by end time, take every interval that starts at or after the last chosen
    end. O(n log n) time, O(1) extra space beyond the sort. Exchange argument: the interval

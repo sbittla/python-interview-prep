@@ -48,7 +48,7 @@ Hints
 Follow-ups
 ----------
 - Parallel tool calls: the model returns several calls in one turn; run them concurrently and
-  append one ``tool`` message per call id.
+  append one ``tool`` message per call id (Exercise 08).
 - How do you stop a model that keeps calling the same tool? (Ex. 04: repeated-action detection.)
 """
 from __future__ import annotations

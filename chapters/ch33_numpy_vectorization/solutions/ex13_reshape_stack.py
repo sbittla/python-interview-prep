@@ -20,21 +20,26 @@ Examples
 
 Constraints
 -----------
-- Raise ``ValueError`` if H or W is not divisible by p.
+- Raise ``ValueError`` if H or W is not divisible by p, if batch_size < 1, or if the patches do
+  not match (H, W, C, p) in ``unpatchify``.
 
 Hints
 -----
 - ``np.concatenate`` along axis 0 with a padding block, then ``reshape``.
 - Patchify: reshape (H/p, p, W/p, p, C) → transpose to (H/p, W/p, p, p, C) → reshape.
-- ``reshape`` never moves data; ``transpose`` only changes strides; the final ``reshape`` of a
-  non-contiguous array makes a copy.
+- ``transpose`` only changes strides; ``reshape`` returns a view when new strides can describe
+  the result and copies otherwise (the final patchify reshape must copy).
 
-Approach ladder
----------------
-1. Brute force — loop over patch grid, slice and ``ravel`` each patch: O(HWC) with Python overhead
-   per patch.
-2. Improved   — list comprehension + ``np.stack``.
-3. Optimal    — one reshape → transpose → reshape. Same O(HWC) copy, zero Python loops.
+Approach ladder (patchify on H x W x C)
+---------------------------------------
+1. Brute force — loop over the (H/p)(W/p) patch grid, slice and ``ravel`` each patch, then
+   ``np.stack``: O(HWC) time and memory, one Python iteration per patch.
+2. Improved   — same list comprehension but slicing whole rows of patches (H/p iterations).
+   Why move up from 1: fewer Python steps; still a loop.
+3. Optimal    — one reshape → transpose → reshape: O(HWC) time, one O(HWC) copy (the last
+   reshape cannot be expressed with strides, so it copies), zero Python loops. Why move up from 2: no loop at
+   all; the copy is unavoidable because patch pixels are not adjacent in memory.
+``to_batches`` is O(nd): one concatenate (copy) plus a free reshape.
 
 Follow-ups
 ----------
@@ -48,6 +53,8 @@ import numpy as np
 
 def to_batches(X: np.ndarray, batch_size: int, pad_value=0) -> tuple[np.ndarray, np.ndarray]:
     X = np.asarray(X)
+    if batch_size < 1:
+        raise ValueError("batch_size must be >= 1")
     n = X.shape[0]
     num = -(-n // batch_size)                          # ceil division
     pad = num * batch_size - n
@@ -71,7 +78,16 @@ def patchify(img: np.ndarray, p: int) -> np.ndarray:
     return x.reshape(-1, p * p * C)
 
 
+def patchify_rows(img, p):
+    H, W, C = img.shape
+    rows = [img[i:i + p].reshape(p, W // p, p, C).transpose(1, 0, 2, 3).reshape(W // p, -1)
+            for i in range(0, H, p)]
+    return np.concatenate(rows)
+
+
 def unpatchify(patches: np.ndarray, H: int, W: int, C: int, p: int) -> np.ndarray:
+    if H % p or W % p or patches.shape != ((H // p) * (W // p), p * p * C):
+        raise ValueError("patches do not match (H, W, C, p)")
     x = patches.reshape(H // p, W // p, p, p, C)
     return x.transpose(0, 2, 1, 3, 4).reshape(H, W, C)
 
@@ -88,7 +104,7 @@ def main() -> None:
     print("m.T is a view  :", np.shares_memory(m, m.T), " contiguous:", m.T.flags["C_CONTIGUOUS"])
 
     print("\n== stack vs concatenate ==")
-    u, v = np.array([1, 2]), np.array([3, 4])
+    u, v = np.array([1, 2, 3]), np.array([4, 5, 6])
     print("stack axis0 :", np.stack([u, v]).shape, " stack axis1:", np.stack([u, v], axis=1).shape)
     print("concatenate :", np.concatenate([u, v]).shape)
     print("vstack/hstack:", np.vstack([u, v]).shape, np.hstack([u, v]).shape)
@@ -111,7 +127,9 @@ def main() -> None:
     big = rng.integers(0, 255, size=(32, 48, 3))
     Pb = patchify(big, 8)
     print("(32,48,3) p=8 ->", Pb.shape)
-    print("loop agrees     :", np.array_equal(Pb, patchify_loop(big, 8)))
+    print("loop agrees     :", np.array_equal(Pb, patchify_loop(big, 8)),
+          " row loop agrees:", np.array_equal(Pb, patchify_rows(big, 8)))
+    print("patchify output is a copy:", not np.shares_memory(Pb, big))
     print("round trip exact:", np.array_equal(unpatchify(Pb, 32, 48, 3, 8), big))
     try:
         patchify(big, 5)

@@ -1,0 +1,11 @@
+'héllo'          max=3 suffix=''   -> 'hé' (3 bytes)
+'日本語'            max=7 suffix=''   -> '日本' (6 bytes)
+'hello world'    max=8 suffix='…'  -> 'hello…' (8 bytes)
+'hi'             max=2 suffix='…'  -> 'hi' (2 bytes)
+'ok 👍 done'      max=6 suffix=''   -> 'ok ' (3 bytes)
+'ok 👍 done'      max=7 suffix=''   -> 'ok 👍' (7 bytes)
+'abc'            max=0 suffix=''   -> '' (0 bytes)
+'abcdef'         max=2 suffix='…'  -> '' (0 bytes)
+''               max=5 suffix='…'  -> '' (0 bytes)
+max_bytes=-1 -> ValueError: max_bytes must be >= 0
+all rungs agree on every budget 0..29: True

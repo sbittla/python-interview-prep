@@ -41,7 +41,8 @@ Hints
 Follow-ups
 ----------
 - Count the number of ways to make the amount (combinations, order does not matter).
-- Kozen-Zaks: if a coin system fails, a counterexample exists below c[-1] + c[-2].
+- Kozen-Zaks: if a coin system containing 1 is not canonical, its smallest counterexample
+  lies below c[-1] + c[-2] (coins sorted ascending).
 """
 from __future__ import annotations
 

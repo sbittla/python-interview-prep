@@ -1,0 +1,10 @@
+note='aa' magazine='aab' -> True, missing {}
+note='aa' magazine='ab' -> False, missing {'a': 1}
+note='' magazine='' -> True, missing {}
+note='A' magazine='a' -> False, missing {'A': 1}
+note='a b' magazine='ab' -> False, missing {' ': 1}
+note='a b' magazine='b a' -> True, missing {}
+note='abc' magazine='ab' -> False, missing {'c': 1}
+note='Hello!' magazine='hello' -> False, missing {'!': 1, 'H': 1}
+brute force agrees: True
+minimal agrees: True

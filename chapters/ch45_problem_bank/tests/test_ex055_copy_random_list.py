@@ -21,7 +21,7 @@ def test_examples(load):
     assert m.solve(None) is None
 
 
-@pytest.mark.parametrize("fn", ["solve", "brute_force", "interview_version"])
+@pytest.mark.parametrize("fn", ["solve", "brute_force", "minimal"])
 def test_deep_copy_and_original_intact(load, fn):
     m = load(NAME)
     spec = [(3, None), (3, 0), (3, 2), (4, 1)]
@@ -42,3 +42,4 @@ def test_random_matches_brute_force(load):
         n = rng.randint(0, 12)
         spec = [(rng.randint(0, 3), rng.choice([None] + list(range(n)))) for _ in range(n)]
         assert m.describe(m.solve(m.build(spec))) == m.describe(m.brute_force(m.build(spec))) == spec
+        assert m.describe(m.minimal(m.build(spec))) == spec

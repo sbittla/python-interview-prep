@@ -35,13 +35,19 @@ Constraints
 Approach ladder
 ---------------
 1. Brute force — a list of (key, value) pairs ordered by recency; every get/put scans
-   and moves an element: O(n) per operation.
-2. Improved   — dict for values + a "last used" timestamp per key; eviction scans all
-   timestamps for the minimum: O(1) get, O(n) evicting put.
-3. Optimal    — dict key -> node, nodes in a doubly linked list ordered by recency.
-   Moving a node to the tail and popping the head are O(1) pointer updates.
-   We move up because every operation must be O(1), and only a linked list gives O(1)
-   removal from the middle once you hold a pointer to the node.
+   and moves an element: O(n) get and put, O(n) space.
+   Why move up: n = 10**5 entries means 10**5 steps per call.
+2. Improved   — dict for values + a "last used" tick per key: O(1) get and non-evicting
+   put, but an evicting put scans all ticks for the minimum, O(n).
+   Why move up: once the cache is full, EVERY put of a new key evicts, so the O(n) path
+   is the common path.
+3. OrderedDict — `move_to_end(key)` marks a use and `popitem(last=False)` evicts the
+   LRU key; both O(1) average. This is what you ship.
+   Why move up: many interviewers say "now without OrderedDict" to see the mechanics,
+   and LFU/TTL variants need node-level control a library class hides.
+4. Hash map + doubly linked list — dict key -> node, nodes ordered LRU ... MRU between
+   two sentinels. Unlinking a node you hold a pointer to and appending at the tail are
+   O(1) pointer updates; evict `head.next`. get/put O(1) average, O(capacity) space.
 
 Hints
 -----
@@ -53,7 +59,8 @@ Follow-ups
 ----------
 - Make it thread-safe (one `threading.Lock` around each public method).
 - Add a per-entry TTL (store expiry time in the node; treat expired as absent).
-- What does `functools.lru_cache` use internally? (A dict + circular doubly linked list.)
+- What does `functools.lru_cache` use internally? (In CPython: a dict whose values are
+  nodes of a circular doubly linked list, the same design as rung 4.)
 """
 from __future__ import annotations
 
@@ -88,8 +95,35 @@ class LRUCacheBrute:
         return [k for k, _ in self.items]
 
 
+class LRUCacheTicks:
+    """Rung 2: dict + last-used tick. O(1) get; an evicting put scans for the min tick, O(n)."""
+
+    def __init__(self, capacity: int) -> None:
+        self.capacity = capacity
+        self.tick = 0
+        self.data: dict[Hashable, tuple[Any, int]] = {}    # key -> (value, last_used)
+
+    def get(self, key: Hashable) -> Any:
+        if key not in self.data:
+            return -1
+        self.tick += 1
+        value = self.data[key][0]
+        self.data[key] = (value, self.tick)
+        return value
+
+    def put(self, key: Hashable, value: Any) -> None:
+        self.tick += 1
+        if key not in self.data and len(self.data) == self.capacity:
+            victim = min(self.data, key=lambda k: self.data[k][1])
+            del self.data[victim]
+        self.data[key] = (value, self.tick)
+
+    def keys_lru_to_mru(self) -> list[Hashable]:
+        return sorted(self.data, key=lambda k: self.data[k][1])
+
+
 class LRUCacheOrdered:
-    """Production version: OrderedDict keeps insertion order and can move keys in O(1)."""
+    """Rung 3 (production): OrderedDict.move_to_end / popitem(last=False) are O(1)."""
 
     def __init__(self, capacity: int) -> None:
         if capacity <= 0:
@@ -126,7 +160,7 @@ class _Node:
 
 
 class LRUCache:
-    """Interview version: dict[key] -> node; list order head(LRU) ... tail(MRU)."""
+    """Rung 4 (interview): dict[key] -> node; list order head(LRU) ... tail(MRU)."""
 
     def __init__(self, capacity: int) -> None:
         if capacity <= 0:
@@ -189,7 +223,7 @@ class LRUCache:
 def main() -> None:
     script = [("put", 1, "a"), ("put", 2, "b"), ("get", 1), ("put", 3, "c"),
               ("get", 2), ("put", 1, "A"), ("put", 4, "d"), ("get", 3), ("get", 1), ("get", 4)]
-    for cls in (LRUCacheBrute, LRUCacheOrdered, LRUCache):
+    for cls in (LRUCacheBrute, LRUCacheTicks, LRUCacheOrdered, LRUCache):
         cache = cls(2)
         results = []
         for op, *args in script:

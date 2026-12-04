@@ -32,6 +32,8 @@ Approach ladder
    global configuration.
 3. Optimal    — ``logging.getLogger(__name__)`` in code; handlers/formatters configured once by the
    application (or a test) at the edge.
+Each rung costs O(1) per message; the lazy %-style form also skips formatting entirely for
+disabled levels. Why move up: control (levels, routing) without editing the code that logs.
 
 Hints
 -----

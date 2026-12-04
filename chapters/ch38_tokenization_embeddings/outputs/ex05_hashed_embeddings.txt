@@ -1,14 +1,18 @@
 features('Cat'): ['w:cat', 'c:#ca', 'c:cat', 'c:at#']
-stable_hash('w:cat') = 1935231421  (same every run)
-embed dim=16: [0.0, 0.229, 0.459, -0.229, -0.459, -0.229, -0.229, 0.0, 0.0, 0.0, -0.229, 0.0, 0.0, 0.459, 0.229, -0.229]
-norm: 1.0000  empty text norm: 0.0
+stable_hash('w:cat') = 14181260885882674936  (same every run)
+embed dim=16: [-0.258, -0.258, -0.258, -0.258, 0.258, 0.0, 0.516, 0.0, -0.516, 0.0, -0.258, 0.0, 0.0, 0.0, -0.258, 0.0]
+norm: 1.0000  empty text norm: 0.0  '?!' norm: 0.0
 
-cosine to text[0] (dim=256):
-   1.000  the engineer repairs the laptop
-   0.547  an engineer repaired my laptops
-   0.491  the farmer feeds the goat
-   0.000  stock prices fell sharply today
-collision rate, 200 words into dim=  64: 0.980
-collision rate, 200 words into dim= 256: 0.360
-collision rate, 200 words into dim=1024: 0.000
-collision rate, 200 words into dim=4096: 0.000
+cosine to text[0]   hashed  word-counts
+   1.000   1.000  the engineer repairs the laptop
+   0.515   0.169  an engineer repaired my laptops
+   0.346   0.571  the farmer feeds the goat
+   0.056   0.000  stock prices fell sharply today
+word counts miss repairs~repaired and laptop~laptops; trigrams catch them
+
+share of keys in a shared bucket, 200 keys word0..word199:
+   dim  blake2b  crc32  random-hash expectation
+    64   0.950  0.980   0.956
+   256   0.585  0.360   0.541
+  1024   0.200  0.000   0.177
+  4096   0.030  0.000   0.047

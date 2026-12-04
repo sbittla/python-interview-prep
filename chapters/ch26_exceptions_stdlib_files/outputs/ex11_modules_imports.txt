@@ -1,0 +1,18 @@
+== a module body runs once per process ==
+import shop.cart 3 times -> bodies run: ['shop', 'shop.cart']
+
+== __name__ depends on how the file is started ==
+report.py imported      -> __name__ = 'shop.report'
+report.py run as script -> __name__ = '__main__'
+report.py run with -m   -> __name__ = '__main__'
+
+== relative import needs a package ==
+python -m shop.cart  : ok
+python shop/cart.py  : ImportError: attempted relative import with no known parent package
+
+== circular import ==
+import loop_a: ImportError: cannot import name 'VALUE' from partially initialized module 'loop_a' (most likely due to a circular import)
+import loop_b: ok (same files, other entry point)
+
+== nothing leaked ==
+tmp on sys.path: False | shop in sys.modules: False

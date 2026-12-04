@@ -28,13 +28,25 @@ Approach ladder
 1. Naive — p = 1/(1+exp(-z)) and loss = −mean(y log p + (1−y) log(1−p)). Overflows for z ≪ 0
    and gives log(0) = −inf once p rounds to exactly 0 or 1.
 2. Stable — compute the loss from logits: log(1+e^{−|z|}) + max(z,0) − y·z, and a branch-free
-   sigmoid using e^{−|z|}. Same O(nd) cost per epoch, no inf/NaN.
-3. Verified — compare analytic gradients against central differences before trusting training.
+   sigmoid using e^{−|z|}. Same O(nd) cost per epoch, no inf/NaN. Why move up: one extreme
+   logit otherwise turns the whole mean loss into inf and the gradient into NaN.
+3. Verified — compare analytic gradients against central differences (2(d+1) loss evaluations,
+   O(nd²) once) before trusting training. Why: a wrong gradient still lowers the loss sometimes.
+Training: no closed form (∇L = 0 is nonlinear in w), so T epochs of O(nd) gradient descent;
+Newton / IRLS costs O(nd² + d³) per step but converges quadratically near the optimum. Inference: O(d) per example.
 
 Hints
 -----
 - ∂L/∂z = σ(z) − y, so ∂L/∂w = Xᵀ(p − y)/n and ∂L/∂b = mean(p − y).
 - Central difference: (f(θ+h) − f(θ−h)) / 2h with h ≈ 1e-5.
+
+Wrong-but-tempting
+------------------
+- Clipping probabilities to [1e-15, 1 − 1e-15] instead of computing the loss from logits: caps
+  the loss at ≈34.5 and gives a wrong gradient for confident mistakes.
+- Treating logistic regression as "linear regression then threshold": MSE on sigmoid outputs is
+  non-convex and its gradient vanishes for confident wrong predictions.
+- Reporting training accuracy as the model's accuracy.
 
 Follow-ups
 ----------

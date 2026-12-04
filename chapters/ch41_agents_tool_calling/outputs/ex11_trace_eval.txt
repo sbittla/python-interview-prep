@@ -1,0 +1,15 @@
+== trajectory_match
+   actual=['a', 'b', 'b'] expected=['a', 'b'] -> {'exact': False, 'in_order': True, 'any_order': True}
+   actual=['b', 'a'] expected=['a', 'b'] -> {'exact': False, 'in_order': False, 'any_order': True}
+== baseline
+   What's the weather in Oslo?      success=True  traj=True  calls=2 errors=0 redundant=0
+   Is it warmer in Lisbon or Cairo? success=True  traj=True  calls=3 errors=0 redundant=0
+   What's the weather in Lisbon?    success=True  traj=True  calls=2 errors=0 redundant=0
+   summary: {'success_rate': 1.0, 'trajectory_rate': 1.0, 'mean_model_calls': 2.3333, 'tool_error_rate': 0.0, 'redundant_calls': 0}
+== candidate
+   What's the weather in Oslo?      success=True  traj=True  calls=4 errors=1 redundant=1
+   Is it warmer in Lisbon or Cairo? success=True  traj=True  calls=3 errors=0 redundant=0
+   What's the weather in Lisbon?    success=True  traj=False calls=4 errors=1 redundant=1
+   summary: {'success_rate': 1.0, 'trajectory_rate': 0.6667, 'mean_model_calls': 3.6667, 'tool_error_rate': 0.25, 'redundant_calls': 2}
+== gate (tolerance 0.05)
+   ['trajectory_rate: 1.0 -> 0.6667', 'mean_model_calls: 2.3333 -> 3.6667', 'tool_error_rate: 0.0 -> 0.25', 'redundant_calls: 0 -> 2']

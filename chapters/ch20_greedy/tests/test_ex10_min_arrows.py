@@ -33,3 +33,17 @@ def test_rooms_random_against_brute(load):
 ])
 def test_boats(load, weights, limit, expected):
     assert load("ex10_min_arrows").min_boats(weights, limit) == expected
+
+
+def test_arrows_and_boats_random_against_brute(load):
+    m = load("ex10_min_arrows")
+    rng = random.Random(1010)
+    for _ in range(150):
+        balloons = []
+        for _ in range(rng.randint(0, 7)):
+            a = rng.randint(0, 12)
+            balloons.append([a, a + rng.randint(0, 5)])
+        assert m.min_arrows(balloons) == m.min_arrows_brute(balloons)
+        limit = rng.randint(3, 8)
+        weights = [rng.randint(1, limit) for _ in range(rng.randint(0, 8))]
+        assert m.min_boats(weights, limit) == m.min_boats_brute(weights, limit)

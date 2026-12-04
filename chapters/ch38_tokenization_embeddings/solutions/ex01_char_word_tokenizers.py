@@ -39,13 +39,17 @@ Hints
 Approach ladder
 ---------------
 1. Brute force — linear search in a list for each token: O(V) per lookup.
-2. Optimal    — dict token->id and list id->token: O(1) per lookup, O(n) encode.
-   The interesting decision is not speed but *granularity*: characters never go OOV but
-   produce long sequences; words give short sequences but an unbounded vocabulary and OOVs.
+2. Optimal    — ``char_encode`` / ``word_encode``: dict token->id and list id->token:
+   O(1) per lookup, O(n) encode.
+   The interesting decision is not speed but *granularity*: a character vocabulary is small
+   and goes OOV only on characters unseen in training (here uppercase 'T' and an emoji),
+   but sequences are long; words give short sequences but an unbounded vocabulary and many
+   OOVs. Byte-level subwords (Exercises 02-03) get a small closed base *and* short sequences.
 
 Follow-ups
 ----------
-- Why do production LLMs use neither? (Subwords: bounded vocab, no OOV, short sequences.)
+- Why do most LLM tokenizers use subwords instead? (Bounded vocab, short sequences, and
+  with a byte-level base no OOV at all.)
 - How would you make decode reversible for whitespace? (Store spaces as tokens, or bytes.)
 """
 from __future__ import annotations
@@ -133,7 +137,7 @@ def main() -> None:
     print(f"\nsample: {sample!r}")
     print(f"char ids ({len(ce)}): {ce[:16]} ...")
     print(f"word ids ({len(we)}): {we}")
-    print(f"char round trip exact: {char_decode(ce, cv) == sample}")
+    print(f"char round trip exact: {char_decode(ce, cv) == sample}  ('T' never seen -> <unk>)")
     print(f"word round trip: {word_decode(we, wv)!r}  (case lost)")
 
     unseen = "The astronaut repairs the spaceship in orbit!"

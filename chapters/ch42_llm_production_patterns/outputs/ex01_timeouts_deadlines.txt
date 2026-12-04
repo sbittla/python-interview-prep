@@ -1,0 +1,10 @@
+latency 1.999 timeout 2.0 -> ok at t=1.999
+latency 2.0   timeout 2.0 -> timeout at t=2
+latency 2.001 timeout 2.0 -> timeout at t=2
+
+hang + timeout 1.5: t=1.5 log=[(0.0, 'q', 'start'), (1.5, 'q', 'cancelled')]
+
+fixed 2 s per step : [('rewrite', 'ok', 1.5), ('answer', 'ok', 3.4), ('check', 'ok', 5.3)]
+deadline 4 s, cap 2: [('rewrite', 'ok', 1.5), ('answer', 'ok', 3.4), ('check', 'timeout', 4.0)]
+
+hedged: ('backup', 'answer(q)', 1.8) primary log: ['start', 'cancelled']

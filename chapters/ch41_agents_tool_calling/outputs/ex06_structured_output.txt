@@ -1,0 +1,22 @@
+== validate
+  {"category": "billing", "priority": 2, "summary": "Double charge", "or
+      valid
+  {"category": "refund", "priority": true, "summary": "x", "tags": ["a",
+      $: missing required property 'order_id'
+      $.category: 'refund' is not one of ['billing', 'bug', 'account']
+      $.priority: expected integer, got boolean
+      $.summary: shorter than minLength 5
+      $.tags[1]: expected string, got integer
+      $: unexpected property 'mood'
+  {"category": "bug", "priority": 9.5, "summary": "Crash on login", "ord
+      $.priority: expected integer, got number
+      $.tags: more than maxItems 3
+  ["not", "an", "object"]
+      $: expected object, got array
+== repair loop
+  attempt 1 errors: ["$: missing required property 'order_id'", '$.priority: expected integer, got string']
+  attempt 2 errors: ['$.tags: expected array, got string']
+  attempt 3 value: {"category": "billing", "order_id": "A-1001", "priority": 5, "summary": "Charged twice", "tags": ["payments"]}
+  model calls: 3; last prompt has 6 messages
+== gives up
+  StructuredOutputError: no valid output after 2 attempts; history=[['$: no JSON object found in the reply'], ['$: no JSON object found in the reply']]

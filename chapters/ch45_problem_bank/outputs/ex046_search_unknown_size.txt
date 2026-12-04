@@ -1,0 +1,10 @@
+find 9 in [-1, 0, 3, 5, 9, 12]: index 4, reads used: 5
+find 2 in [-1, 0, 3, 5, 9, 12]: index -1, reads used: 4
+find -1 in [-1, 0, 3, 5, 9, 12]: index 0, reads used: 2
+find 12 in [-1, 0, 3, 5, 9, 12]: index 5, reads used: 7
+find 13 in [-1, 0, 3, 5, 9, 12]: index -1, reads used: 7
+find -5 in [-1, 0, 3, 5, 9, 12]: index -1, reads used: 2
+find 7 in []: index -1, reads used: 2
+target 40 in a 10^6 array: agrees with brute force: True, reads 10 vs 21
+galloping to the target beats finding the length first: True
+minimal version: 999999

@@ -1,6 +1,6 @@
 """
-Exercise 09 — Union-Find (Disjoint Set Union)           [Tier: ★ Core]
-Chapter 16 · Pattern: DSU with path compression + union by rank · Target time: 20 min
+Exercise 09 — Union-Find (Disjoint Set Union) and Minimum Spanning Tree   [Tier: ★ Core]
+Chapter 16 · Pattern: DSU with path compression + union by rank; Kruskal / Prim · Target time: 25 min
 
 Problem
 -------
@@ -12,6 +12,9 @@ Implement ``DSU(n)`` with ``find(x)``, ``union(a, b) -> bool`` (False if already
 - ``count_provinces(matrix)`` — number of connected groups in an adjacency matrix.
 - ``accounts_merge(accounts)`` — each account is [name, email, ...]; accounts sharing any
   email belong to the same person. Return [name, *sorted emails] per person, sorted.
+- ``kruskal(n, edges)`` / ``prim(n, edges)`` — undirected weighted edges (u, v, w) on
+  nodes 0..n-1: return the total weight of a minimum spanning tree, or None if the graph
+  is disconnected. ``kruskal`` also returns the chosen edges.
 
 Examples
 --------
@@ -19,6 +22,8 @@ Examples
 (2, 3)
 >>> count_provinces([[1, 1, 0], [1, 1, 0], [0, 0, 1]])
 2
+>>> kruskal(4, [(0, 1, 1), (1, 2, 2), (0, 2, 3), (2, 3, 4)])[0]
+7
 
 Constraints
 -----------
@@ -33,6 +38,14 @@ Approach ladder
 3. Optimal    — union by rank (attach the shorter tree under the taller) + path
    compression (point visited nodes straight at the root): amortised O(α(n)) per
    operation, where α is the inverse Ackermann function (<= 4 for any practical n).
+MST:
+1. Brute force — try every set of n - 1 edges, keep the lightest that forms a tree:
+   O(C(E, V-1) * V). Only for tiny graphs (the tests use it as a reference).
+2. Prim — grow one tree from node 0; a min-heap of (weight, node) offers the cheapest
+   edge leaving the tree. O(E log V) with heapq and lazy deletion.
+3. Kruskal — sort edges by weight, add each edge whose endpoints are in different DSU
+   sets. O(E log E) for the sort + O(E α(V)). Both are correct by the cut property: the
+   lightest edge crossing any cut belongs to some MST.
 
 Hints
 -----
@@ -43,13 +56,17 @@ Hints
 
 Follow-ups
 ----------
-- Number of Islands II (cells added online), Kruskal's MST (Ex 17).
+- Number of Islands II (cells added online).
+- Dense graph (E ~ V^2) as a matrix: array Prim runs in O(V^2), beating heap Prim and
+  Kruskal, which are O(V^2 log V) there.
 - Weighted DSU (evaluate division), DSU with parity (online bipartiteness).
 - Deletions are NOT supported — mention offline reverse processing.
 """
 from __future__ import annotations
 
+import heapq
 from collections import defaultdict
+from itertools import combinations
 
 
 class QuickFind:
@@ -156,6 +173,57 @@ def accounts_merge(accounts: list[list[str]]) -> list[list[str]]:
     return sorted([owner[es[0]]] + sorted(es) for es in groups.values())
 
 
+def mst_brute(n: int, edges: list[tuple[int, int, int]]) -> int | None:
+    """Every (n - 1)-edge subset that is a spanning tree; keep the lightest. Tiny n only."""
+    if n <= 1:
+        return 0
+    best = None
+    for subset in combinations(edges, n - 1):
+        dsu = DSU(n)
+        if all(dsu.union(u, v) for u, v, _ in subset):
+            total = sum(w for _, _, w in subset)
+            best = total if best is None else min(best, total)
+    return best
+
+
+def kruskal(n: int, edges: list[tuple[int, int, int]]) -> tuple[int, list[tuple[int, int, int]]] | None:
+    """Sort edges, keep those that join two components. O(E log E)."""
+    dsu = DSU(n)
+    chosen = []
+    for u, v, w in sorted(edges, key=lambda e: e[2]):
+        if dsu.union(u, v):
+            chosen.append((u, v, w))
+            if len(chosen) == n - 1:
+                break
+    if dsu.count > 1:
+        return None                          # disconnected: no spanning tree
+    return sum(w for _, _, w in chosen), chosen
+
+
+def prim(n: int, edges: list[tuple[int, int, int]]) -> int | None:
+    """Grow one tree from node 0 with a heap of crossing edges. O(E log V)."""
+    if n == 0:
+        return 0
+    adj: list[list[tuple[int, int]]] = [[] for _ in range(n)]
+    for u, v, w in edges:
+        adj[u].append((w, v))
+        adj[v].append((w, u))
+    in_tree = [False] * n
+    heap = [(0, 0)]
+    total = added = 0
+    while heap and added < n:
+        w, u = heapq.heappop(heap)
+        if in_tree[u]:
+            continue                         # stale: u joined via a cheaper edge
+        in_tree[u] = True
+        total += w
+        added += 1
+        for e in adj[u]:
+            if not in_tree[e[1]]:
+                heapq.heappush(heap, e)
+    return total if added == n else None
+
+
 def main() -> None:
     dsu = DSU(6)
     print("start      parent=", dsu.parent, "rank=", dsu.rank, "count=", dsu.count)
@@ -179,6 +247,15 @@ def main() -> None:
     ]
     for row in accounts_merge(accounts):
         print("merged:", row)
+
+    #   0 --1-- 1          MST picks 1, 2, 4 (total 7); edge 0-2 (3) would close a cycle.
+    #    \      |
+    #     3     2
+    #      \    |
+    #        2 --4-- 3
+    g = [(0, 1, 1), (1, 2, 2), (0, 2, 3), (2, 3, 4)]
+    print("kruskal:", kruskal(4, g), "| prim:", prim(4, g), "| brute:", mst_brute(4, g))
+    print("disconnected:", kruskal(4, [(0, 1, 1), (2, 3, 1)]), prim(4, [(0, 1, 1), (2, 3, 1)]))
 
 
 if __name__ == "__main__":

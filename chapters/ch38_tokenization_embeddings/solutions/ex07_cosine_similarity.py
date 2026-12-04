@@ -32,10 +32,26 @@ Hints
 
 Approach ladder
 ---------------
-1. Brute force — double loop calling ``cosine`` for each pair: O(n·m·d) with Python
+1. Brute force — ``pairwise_cosine_loops``: double loop calling ``cosine`` for each pair: O(n·m·d) with Python
    overhead per pair.
-2. Optimal    — normalise once (O((n+m)·d)), then one matrix multiply (O(n·m·d) in BLAS).
-   Vector databases store normalised vectors so that cosine == dot product.
+2. Optimal    — ``pairwise_cosine``: normalise once (O((n+m)·d)), then one matrix multiply (O(n·m·d) in BLAS).
+   Normalise the stored vectors once at index time; then cosine == dot product and every
+   query costs one matmul.
+
+Edge cases
+----------
+- Zero vector on either side -> 0.0 (cosine is undefined; returning NaN poisons a ranking).
+- Rows with tiny norms (< eps) are treated as zero.
+- Rounding can push a cosine of identical vectors to 1 + 1e-16: clip before ``arccos`` or
+  ``sqrt(2 - 2c)``.
+- Integer input: cast to float before dividing.
+
+Wrong but tempting
+------------------
+- ``a @ b / (norm(a) * norm(b))`` with no zero check: ``nan`` plus a RuntimeWarning.
+- Adding ``eps`` to the denominator everywhere: fine for ranking, but the cosine of a vector
+  with itself is then slightly below 1.
+- Normalising along the wrong axis (``axis=0``: per feature, not per vector).
 
 Follow-ups
 ----------
@@ -100,9 +116,21 @@ def main() -> None:
     P = pairwise_cosine(A, B)
     print(f"\npairwise shape: {P.shape}  matches loops: {np.allclose(P, pairwise_cosine_loops(A, B))}")
     print(f"zero row gives zeros: {bool(np.all(P[3] == 0))}  range ok: {bool(P.min() >= -1 and P.max() <= 1)}")
-    An, Bn = l2_normalize(A[:5]), l2_normalize(B[:5])
+    An, Bn = l2_normalize(A[5:10]), l2_normalize(B[:5])  # skip zero row 3: not a unit vector
     direct = np.linalg.norm(An[:, None, :] - Bn[None, :, :], axis=-1)
     print(f"|a-b| = sqrt(2-2cos) for unit vectors: {np.allclose(direct, euclid_from_cosine(An @ Bn.T))}")
+
+    v = np.array([1.0, 1.0, 1.0])  # dot = 3 exactly; sqrt is correctly rounded -> portable
+    c = cosine(v, v)
+    print(f"\ncosine(v, v) for v = [1, 1, 1]: {float(c)!r}")
+    with np.errstate(invalid="ignore"):
+        print(f"arccos of that: {np.arccos(c)}  clipped: {np.arccos(np.clip(c, -1, 1))}")
+    X = np.array([[3.0, 4.0], [1.0, 0.0]])
+    print(f"axis=0 'normalised' row norms: {np.linalg.norm(X / np.linalg.norm(X, axis=0), axis=1).round(3).tolist()}")
+    print(f"no keepdims on a square matrix: {(X / np.linalg.norm(X, axis=1)).tolist()}  (silently wrong)")
+    q = np.array([0.3, 0.3])
+    print(f"query scaled x10: same ranking {np.array_equal(np.argsort(-(Dn @ q)), np.argsort(-(Dn @ (10 * q))))}, "
+          f"but scores > 0.8: {int((Dn @ q > 0.8).sum())} vs {int((Dn @ (10 * q) > 0.8).sum())}")
 
 
 if __name__ == "__main__":

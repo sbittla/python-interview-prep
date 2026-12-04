@@ -105,7 +105,7 @@ def solve(head: ListNode | None) -> ListNode | None:
 
 
 # Minimal interview version
-def interview_version(head):
+def minimal(head):
     prev = None
     while head:
         head.next, prev, head = prev, head, head.next
@@ -119,7 +119,7 @@ def main() -> None:
     rev = to_list(solve(long_list))
     print(f"100000 nodes: first={rev[0]} last={rev[-1]}")
     print(f"brute force agrees: {to_list(brute_force(build([1, 2, 3]))) == [3, 2, 1]}")
-    print(f"interview version: {to_list(interview_version(build([1, 2, 3])))}")
+    print(f"minimal: {to_list(minimal(build([1, 2, 3])))}")
 
 
 if __name__ == "__main__":

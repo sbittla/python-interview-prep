@@ -1,7 +1,10 @@
 == add_business_days ==
-2026-01-09 (Fri) + 1 -> 2026-01-12 (Mon)
-2026-01-09 (Fri) + 5 -> 2026-01-16 (Fri)
-2026-01-10 (Sat) + 0 -> 2026-01-10 (Sat)
+2026-01-09 (Fri) +  1 -> 2026-01-12 (Mon)
+2026-01-09 (Fri) +  5 -> 2026-01-16 (Fri)
+2026-01-10 (Sat) +  0 -> 2026-01-10 (Sat)
+2026-01-10 (Sat) +  5 -> 2026-01-16 (Fri)
+2026-01-07 (Wed) + 12 -> 2026-01-23 (Fri)
+O(1) version agrees with the loop on 14 starts x 30 n: True
 
 == format_duration ==
      0 s -> 0d 00h 00m 00s
@@ -22,5 +25,6 @@ strptime: 2026-01-05 14:30:00
 
 == named zones across DST (US spring-forward 2026-03-08) ==
 naive +1h wall clock : 02:30:00 (02:30 does not exist in New York that day)
+aware + timedelta    : 2026-03-08T02:30:00-05:00 (wall-clock arithmetic)
 elapsed +1h correctly: 2026-03-08T03:30:00-04:00
 Kolkata (no DST)     : 2026-03-08T02:30:00+05:30

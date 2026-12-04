@@ -1,0 +1,23 @@
+ridge GD matches closed form: True
+lam=0 equals ordinary least squares: True
+  ridge lam=0         ||w||=4.3553  b=1.3533  exact zeros=0
+  ridge lam=1         ||w||=4.1611  b=1.3622  exact zeros=0
+  ridge lam=10        ||w||=3.3214  b=1.4258  exact zeros=0
+  ridge lam=100       ||w||=1.5476  b=1.5034  exact zeros=0
+  ridge lam=1e+06     ||w||=0.0003  b=1.5069  exact zeros=0
+  mean of y = 1.5069
+lasso alpha=0.3: exact zeros  subgradient=0  ISTA=25  coordinate descent=25  (of 30)
+  smallest |w_j| from subgradient: 9.45e-07
+  ISTA matches coordinate descent: True
+  nonzero features (CD): [0, 1, 2, 3, 4]
+  first 5 coefficients (CD): [2.709, -1.8545, 0.9907, -0.7299, 0.2684]  true: [3.0, -2.0, 1.5, -1.0, 0.5]
+  KKT conditions hold: True
+alpha_max=3.4188: nonzeros at 1.001*alpha_max=0, at 0.99*alpha_max=1
+  5-fold CV lam=0.01   mse=3.3923
+  5-fold CV lam=0.1    mse=3.3633
+  5-fold CV lam=1      mse=3.2349
+  5-fold CV lam=3      mse=3.3524
+  5-fold CV lam=10     mse=4.4404
+  5-fold CV lam=30     mse=6.9835
+  5-fold CV lam=100    mse=11.1837
+chosen lam=1.0: test mse=1.6860  vs lam=0.01 (almost OLS): 1.9239

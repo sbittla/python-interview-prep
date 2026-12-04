@@ -1,0 +1,9 @@
+closest to 1 in [-1, 2, 1, -4]: 2
+closest to 1 in [0, 0, 0]: 0
+closest to 10 in [1, 2, 4, 8]: 11
+closest to -100 in [1, 1, 1, 0]: 2
+closest to 10 in [4, 5, 6, 2]: 11
+closest to -6 in [-5, -4, -3, -2]: -9
+brute force agrees: True
+sort+bisect agrees: True
+minimal version: 4

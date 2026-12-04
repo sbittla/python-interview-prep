@@ -1,5 +1,7 @@
+naive split : 7 fields ['"Widget', ' large"']
+csv.reader  : 6 fields
 loaded 5 orders, 1 bad row(s)
-  line 5: quantity: invalid literal for int() with base 10: 'two'
+  line 5: quantity: invalid value 'two'
 first order: {'order_id': 1001, 'item': 'Widget, large', 'unit_price': Decimal('19.99'), 'order_date': datetime.date(2026, 1, 5)}
 types: {'order_id': 'int', 'customer': 'str', 'item': 'str', 'quantity': 'int', 'unit_price': 'Decimal', 'order_date': 'date'}
 
@@ -14,7 +16,7 @@ JSON report:
   "bad_rows": [
     [
       5,
-      "quantity: invalid literal for int() with base 10: 'two'"
+      "quantity: invalid value 'two'"
     ]
   ],
   "generated_for": "2026-01-31",

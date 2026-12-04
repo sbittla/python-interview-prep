@@ -1,0 +1,10 @@
+'rabbbit'  contains 'rabbit'  3 times
+'babgbag'  contains 'bag'     5 times
+'abc'      contains ''        1 times
+''         contains ''        1 times
+''         contains 'a'       0 times
+'ab'       contains 'abc'     0 times
+'aaaa'     contains 'aa'      6 times
+'abcabc'   contains 'abc'     4 times
+'a'*1000 contains 'aaa' 166167000 times (C(1000,3) = 166167000)
+all rungs agree on cases: True

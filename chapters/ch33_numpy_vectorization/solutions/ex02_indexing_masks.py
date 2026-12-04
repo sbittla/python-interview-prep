@@ -22,7 +22,7 @@ Examples
 
 Constraints
 -----------
-- 0 <= k <= len(x).
+- 0 <= k <= len(x) (else ValueError); x has no NaN.
 
 Hints
 -----
@@ -31,13 +31,17 @@ Hints
 - ``np.argpartition(-x, k-1)[:k]`` gives the top-k in arbitrary order; sort only those k.
 - Fancy indexing with two integer arrays pairs them element-wise.
 
-Approach ladder
----------------
-1. Brute force — ``np.argsort(-x)[:k]``: O(n log n). Python loop for outliers: O(n) slow steps.
-2. Improved   — ``np.argsort(-x, kind="stable")[:k]`` gets the tie rule right but still sorts all n.
-3. Optimal    — ``argpartition`` to find the k-th largest in O(n), then a stable sort of the k
-   candidates with ``np.lexsort((idx, -values))``; ties at the boundary are handled by taking all
-   values strictly greater than the threshold plus the lowest-index equal ones.
+Approach ladder (top_k_indices; n = len(x))
+-------------------------------------------
+1. Brute force — Python ``sorted(range(n), key=lambda i: (-x[i], i))[:k]``: O(n log n) time with a
+   Python call per comparison key, O(n) memory.
+2. Improved   — ``np.argsort(-x, kind="stable")[:k]``: O(n log n) in C, O(n) memory. Stable sort
+   keeps lower indices first among ties. Why move up from 1: C speed, same tie rule.
+3. Optimal    — ``argpartition`` finds the k-th largest value in O(n); keep every value above it
+   plus the lowest-index values equal to it, then ``np.lexsort`` only those k: O(n + k log k) time,
+   O(n) memory. Why move up from 2: when k << n you stop paying for sorting n items.
+   ``clip_outliers`` is one pass of masks: O(n) time, O(n) for the copy and the mask (a Python
+   loop is the same O(n) with a far larger constant: interpreted steps).
 
 Follow-ups
 ----------
@@ -60,13 +64,20 @@ def clip_outliers(x: np.ndarray, k: float) -> np.ndarray:
     return out
 
 
+def top_k_indices_loop(x: np.ndarray, k: int) -> np.ndarray:
+    x = np.asarray(x)
+    return np.array(sorted(range(x.size), key=lambda i: (-x[i], i))[:k], dtype=np.int64)
+
+
 def top_k_indices_sort(x: np.ndarray, k: int) -> np.ndarray:
     return np.argsort(-np.asarray(x), kind="stable")[:k]
 
 
 def top_k_indices(x: np.ndarray, k: int) -> np.ndarray:
     x = np.asarray(x)
-    if k <= 0:
+    if not 0 <= k <= x.size:
+        raise ValueError("need 0 <= k <= len(x)")
+    if k == 0:
         return np.array([], dtype=np.int64)
     if k >= x.size:
         return top_k_indices_sort(x, k)
@@ -102,6 +113,10 @@ def main() -> None:
     c[0, 0] = -1
     print("fancy is a copy, a[0,0] still:", a[0, 0])
     print("np.shares_memory(a, v):", np.shares_memory(a, v))
+    m = a[a > 5]
+    print("np.shares_memory(a, a[a > 5]):", np.shares_memory(a, m))
+    a[a == 99] = 0                       # mask on the LEFT of = writes in place
+    print("mask assignment writes into a, a[0,0]:", a[0, 0])
 
     print("\n== clip_outliers ==")
     x = np.array([1.0, 2.0, 3.0, 100.0])
@@ -115,8 +130,8 @@ def main() -> None:
     print("y        :", y)
     for k in (0, 1, 3, 5, 12):
         fast = top_k_indices(y, k)
-        print(f"k={k:<2} -> {fast.tolist()}  matches stable sort: "
-              f"{np.array_equal(fast, top_k_indices_sort(y, k))}")
+        print(f"k={k:<2} -> {fast.tolist()}  matches stable sort and loop: "
+              f"{np.array_equal(fast, top_k_indices_sort(y, k)) and np.array_equal(fast, top_k_indices_loop(y, k))}")
 
     print("\n== gather_rows ==")
     X = np.arange(9).reshape(3, 3)

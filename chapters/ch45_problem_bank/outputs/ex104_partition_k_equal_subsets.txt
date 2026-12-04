@@ -1,0 +1,9 @@
+k=4 [4, 3, 2, 3, 5, 2, 1] -> True
+k=3 [1, 2, 3, 4] -> False
+k=4 [2, 2, 2, 2, 3, 4, 5] -> False
+k=4 [5, 5, 5, 5] -> True
+k=1 [7] -> True
+k=4 [1, 1, 1, 1, 2, 2, 2, 2] -> True
+k=3 [10, 10, 10, 7, 7, 7, 7, 7, 7, 6, 6, 6] -> True
+16 numbers into 8 groups of 8 -> True; into 3 groups -> False
+rungs agree on cases: True

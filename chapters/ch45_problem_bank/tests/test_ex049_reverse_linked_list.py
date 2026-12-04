@@ -16,7 +16,7 @@ def test_examples(load):
 def test_edge_cases(load, values):
     m = load(NAME)
     assert m.to_list(m.solve(m.build(values))) == values[::-1]
-    assert m.to_list(m.interview_version(m.build(values))) == values[::-1]
+    assert m.to_list(m.minimal(m.build(values))) == values[::-1]
 
 
 def test_reuses_nodes(load):
@@ -37,4 +37,6 @@ def test_random_matches_brute_force(load):
     rng = random.Random(49)
     for _ in range(200):
         values = [rng.randint(-5, 5) for _ in range(rng.randint(0, 20))]
-        assert m.to_list(m.solve(m.build(values))) == m.to_list(m.brute_force(m.build(values)))
+        expected = m.to_list(m.brute_force(m.build(values)))
+        assert m.to_list(m.solve(m.build(values))) == expected
+        assert m.to_list(m.minimal(m.build(values))) == expected

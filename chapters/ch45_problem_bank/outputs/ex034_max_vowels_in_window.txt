@@ -1,0 +1,9 @@
+'abciiidef' k=3: most vowels=3 leftmost best window=(3, 'iii')
+'leetcode' k=3: most vowels=2 leftmost best window=(0, 'lee')
+'rhythm' k=2: most vowels=0 leftmost best window=(0, 'rh')
+'aeiou' k=2: most vowels=2 leftmost best window=(0, 'ae')
+'bcdbcd' k=6: most vowels=0 leftmost best window=(0, 'bcdbcd')
+'a' k=1: most vowels=1 leftmost best window=(0, 'a')
+brute force agrees: True
+prefix counts agree: True
+minimal version: 4

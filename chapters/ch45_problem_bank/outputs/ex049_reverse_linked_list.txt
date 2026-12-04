@@ -4,4 +4,4 @@ reverse [] -> []
 reverse [5, 5, 1] -> [1, 5, 5]
 100000 nodes: first=99999 last=0
 brute force agrees: True
-interview version: [3, 2, 1]
+minimal: [3, 2, 1]

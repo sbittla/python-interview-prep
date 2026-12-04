@@ -29,6 +29,16 @@ Approach ladder
    Why LSD works: after pass t the list is sorted by the last t digits, because
    each pass is STABLE and so preserves the order established by earlier passes.
 
+Wrong-but-tempting
+------------------
+- Processing digits most-significant first with the same stable passes: the
+  LAST pass dominates, so the list ends up sorted by the units digit only
+  (see wrong_msd_passes).
+- An unstable per-digit pass (e.g. filling left to right with END slots):
+  later passes scramble the order earlier passes established.
+- `while max(nums) // exp > 0` on a list containing negatives: // floors
+  towards -infinity, so digits of negative numbers come out wrong. Split by sign.
+
 Follow-ups
 ----------
 - Negative numbers: sort negatives by absolute value and reverse them, then
@@ -66,6 +76,20 @@ def radix_sort_non_negative(nums: list[int], trace: list[str] | None = None) -> 
     return out
 
 
+def wrong_msd_passes(nums: list[int]) -> list[int]:
+    """Wrong-but-tempting: LSD passes run in MSD order."""
+    if not nums:
+        return []
+    exps, exp = [], 1
+    while max(nums) // exp > 0:
+        exps.append(exp)
+        exp *= 10
+    out = list(nums)
+    for e in reversed(exps):                 # bug: most significant digit first
+        out = counting_pass(out, e)
+    return out
+
+
 def solve(nums: list[int]) -> list[int]:
     neg = [-x for x in nums if x < 0]
     pos = [x for x in nums if x >= 0]
@@ -94,6 +118,7 @@ def main() -> None:
     result = radix_sort_non_negative(data, trace)
     print("\n".join(trace))
     print("result:", result)
+    print("wrong_msd_passes:", wrong_msd_passes(data))
     mixed = [3, -10, 0, -2, 7, -100, 55]
     print("with negatives:", solve(mixed), "| ok:", solve(mixed) == sorted(mixed))
     words = ["dab", "cab", "fad", "bad", "dad", "ebb", "ace", "add", "fed", "bed", "fee", "bee"]

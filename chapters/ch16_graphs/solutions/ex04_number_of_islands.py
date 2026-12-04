@@ -30,7 +30,7 @@ Approach ladder
 2. Improved   — recursive DFS flood fill from each unvisited land cell: O(RC), but a
    300x300 all-land grid recurses 90,000 deep -> RecursionError.
 3. Optimal    — iterative BFS/DFS with a queue/stack, marking cells when pushed:
-   O(RC) time, O(min(R, C)) to O(RC) queue space, no recursion limit.
+   O(RC) time, O(RC) worst-case stack/queue space, no recursion limit.
 
 Hints
 -----

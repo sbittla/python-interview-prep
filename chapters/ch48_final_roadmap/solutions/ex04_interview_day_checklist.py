@@ -10,15 +10,16 @@ round length in minutes, print:
 1. a countdown checklist with the *absolute* date/time of every step — T-14 days (weak-area
    repair starts), T-48 h, T-24 h, the morning of, T-30 min, T-5 min, and the after-interview
    steps (notes within 1 h, thank-you within 24 h);
-2. a per-phase timing plan for the round. The reference split for a 60-minute round is
-   intro 3, clarify 5, examples 4, brute force 4, optimise 6, code 23, test 10, questions 5.
-   For other lengths scale proportionally and round with the **largest-remainder method** so the
-   phases still sum exactly to the round length, and print the clock time each phase starts.
+2. a per-phase timing plan for the round, using the Chapter 2 split (section 2.7): a fixed
+   5-minute intro and 5-minute closing, and the working time in between shared 15 / 25 / 40 / 20 %
+   across clarify+examples, brute+optimise, code and test. Round with the **largest-remainder
+   method** (integer arithmetic) so the phases still sum exactly to the round length, and print
+   the clock time each phase starts and ends, with the phase's exit test (section 2.1).
 
 Examples
 --------
 >>> phase_plan(60)["code"]
-23
+20
 >>> sum(phase_plan(45).values())
 45
 
@@ -26,15 +27,16 @@ Constraints
 -----------
 - Round length 20–120 minutes, otherwise ``ValueError``.
 - Format-specific items: virtual -> test camera/mic/editor, quiet room, charger;
-  onsite -> route, ID, arrive 15 min early.
+  onsite -> route, ID, arrive 15 min early (the item is stamped at T-15m).
 - Dates are fixed inputs, so the output is deterministic; weekday names come from a tuple
   (``strftime('%a')`` is locale-dependent).
 
 Hints
 -----
 - ``datetime.fromisoformat("2026-12-03 10:00")`` parses the start; subtract ``timedelta``s.
-- Largest remainder: floor every scaled value, then hand the missing minutes to the phases with
-  the largest fractional parts (ties by original order).
+- Largest remainder: ``work * pct // 100`` for every phase, then hand the missing minutes to the
+  phases with the largest remainders ``work * pct % 100`` (ties by original order). Integer
+  maths avoids float ties such as 2.4999999.
 
 Approach ladder
 ---------------
@@ -52,18 +54,27 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-BASE_60 = {"intro": 3, "clarify": 5, "examples": 4, "brute force": 4, "optimise": 6,
-           "code": 23, "test": 10, "questions": 5}
+INTRO = CLOSING = 5
+# Working-time shares from Chapter 2 (section 2.7) and exit tests from section 2.1.
+PHASES = [("clarify+examples", 15), ("brute+optimise", 25), ("code", 40), ("test", 20)]
+EXIT_TEST = {
+    "intro": "two-sentence intro; you are looking at the problem",
+    "clarify+examples": "problem restated, one normal + one edge example agreed",
+    "brute+optimise": "brute force and better idea, both with complexity; go-ahead to code",
+    "code": "main path finished with named helpers",
+    "test": "dry run on an example + edge cases walked through",
+    "closing": "one question you actually care about",
+}
 
 COMMON = [
     (timedelta(days=-14), "Start weak-area repair: top 3 areas from the readiness scorer"),
-    (timedelta(days=-7), "Last full mock under real timing; score it with the rubric"),
+    (timedelta(days=-5), "Last full mock under real timing; score it with the rubric"),
     (timedelta(hours=-48), "Stop new topics. Revise summary cards, gotchas, complexity table"),
-    (timedelta(hours=-24), "Light review only: 2 easy warm-ups, re-read the playbook; sleep early"),
+    (timedelta(hours=-24), "Light review only: 2 easy warm-ups, re-read the playbook; sleep at your usual time"),
     (timedelta(hours=-3), "Breakfast/water; one warm-up problem you have solved before"),
     (timedelta(minutes=-30), "Open blank editor, pen and paper; notifications off"),
     (timedelta(minutes=-5), "Breathe; first sentence ready: restate the problem"),
-    (timedelta(hours=1, minutes=0), "Write notes: questions, what went well, what to fix"),
+    (timedelta(hours=1), "Write notes: questions, what went well, what to fix"),
     (timedelta(hours=24), "Send a short thank-you; log problems into the practice log"),
 ]
 FORMAT_ITEMS = {
@@ -73,7 +84,7 @@ FORMAT_ITEMS = {
     ],
     "onsite": [
         (timedelta(hours=-24), "Plan the route, pack ID, confirm the host's name and building"),
-        (timedelta(minutes=-45), "Arrive 15 minutes early; find the reception"),
+        (timedelta(minutes=-15), "Arrive 15 minutes early; check in at reception"),
     ],
 }
 
@@ -82,21 +93,8 @@ def _stamp(t: datetime) -> str:
     return f"{DAYS[t.weekday()]} {t:%Y-%m-%d %H:%M}"
 
 
-def checklist(start: str, fmt: str) -> list[tuple[str, str, str]]:
-    """Return (absolute time, relative label, item), chronologically."""
-    if fmt not in FORMAT_ITEMS:
-        raise ValueError(f"format must be one of {sorted(FORMAT_ITEMS)}")
-    t0 = datetime.fromisoformat(start)
-    items = COMMON + FORMAT_ITEMS[fmt]
-    rows = []
-    for offset, text in items:
-        when = t0 + offset
-        rows.append((when, relative(offset), text))
-    rows.sort(key=lambda r: r[0])  # stable: common items keep their order on ties
-    return [(_stamp(w), rel, text) for w, rel, text in rows]
-
-
 def relative(offset: timedelta) -> str:
+    """T-14d, T-48h, T-30m, T+1h ... (days only from 3 days up, so 48 h stays in hours)."""
     sign = "-" if offset < timedelta(0) else "+"
     mins = abs(int(offset.total_seconds())) // 60
     if mins % (24 * 60) == 0 and mins >= 24 * 60 * 3:
@@ -106,24 +104,38 @@ def relative(offset: timedelta) -> str:
     return f"T{sign}{mins}m"
 
 
+def checklist(start: str, fmt: str) -> list[tuple[str, str, str]]:
+    """Return (absolute time, relative label, item), chronologically."""
+    if fmt not in FORMAT_ITEMS:
+        raise ValueError(f"format must be one of {sorted(FORMAT_ITEMS)}")
+    t0 = datetime.fromisoformat(start)
+    rows = [(t0 + off, relative(off), text) for off, text in COMMON + FORMAT_ITEMS[fmt]]
+    rows.sort(key=lambda r: r[0])  # stable: common items stay first on ties
+    return [(_stamp(w), rel, text) for w, rel, text in rows]
+
+
 def phase_plan(minutes: int) -> dict[str, int]:
+    """Minutes per phase; sums exactly to ``minutes`` (largest-remainder rounding)."""
     if not 20 <= minutes <= 120:
         raise ValueError("round length must be 20-120 minutes")
-    scaled = [(name, v * minutes / 60) for name, v in BASE_60.items()]
-    floors = {name: int(x) for name, x in scaled}
-    missing = minutes - sum(floors.values())
-    order = sorted(range(len(scaled)), key=lambda i: (-(scaled[i][1] - int(scaled[i][1])), i))
-    for i in order[:missing]:
-        floors[scaled[i][0]] += 1
-    return floors
+    work = minutes - INTRO - CLOSING
+    mins = [work * pct // 100 for _, pct in PHASES]
+    rems = [work * pct % 100 for _, pct in PHASES]
+    order = sorted(range(len(PHASES)), key=lambda i: (-rems[i], i))
+    for i in order[:work - sum(mins)]:
+        mins[i] += 1
+    return {"intro": INTRO, **{name: m for (name, _), m in zip(PHASES, mins)},
+            "closing": CLOSING}
 
 
-def phase_schedule(start: str, minutes: int) -> list[tuple[str, str, int]]:
+def phase_schedule(start: str, minutes: int) -> list[tuple[str, str, str, int]]:
+    """(start clock, end clock, phase, minutes) for every phase of the round."""
     t = datetime.fromisoformat(start)
     out = []
     for name, m in phase_plan(minutes).items():
-        out.append((f"{t:%H:%M}", name, m))
-        t += timedelta(minutes=m)
+        end = t + timedelta(minutes=m)
+        out.append((f"{t:%H:%M}", f"{end:%H:%M}", name, m))
+        t = end
     return out
 
 
@@ -134,9 +146,9 @@ def main() -> None:
     for when, rel, text in checklist(start, fmt):
         print(f"[ ] {when}  {rel:>6}  {text}")
     print()
-    print("Phase plan:")
-    for clock, name, m in phase_schedule(start, length):
-        print(f"  {clock}  {name:<12} {m:>2} min")
+    print("Phase plan (exit test before moving on):")
+    for begin, end, name, m in phase_schedule(start, length):
+        print(f"  {begin}-{end}  {name:<16} {m:>2} min  {EXIT_TEST[name]}")
     print()
     for n in (45, 90):
         plan = phase_plan(n)
@@ -144,8 +156,9 @@ def main() -> None:
               + f"  (sum {sum(plan.values())})")
     print()
     print("Onsite differences:")
+    onsite = {t for _, t in FORMAT_ITEMS["onsite"]}
     for when, rel, text in checklist("2026-12-10 13:30", "onsite"):
-        if text in {t for _, t in FORMAT_ITEMS["onsite"]}:
+        if text in onsite:
             print(f"[ ] {when}  {rel:>6}  {text}")
     for bad in (10, 150):
         try:

@@ -1,0 +1,15 @@
+floor:
+  .#...
+  ##.#.
+  ..##.
+  #.###
+  ###..
+0-1 BFS = 2 | dijkstra = 2 | plain BFS (wrong) = 5
+snake ['...', '##.', '#..', '#.#', '...'] -> 0-1 BFS = 0 | plain BFS (wrong) = 3
+['.##', '#.#', '##.']      -> 2
+['..#', '#..', '##.']      -> 0
+['.']                      -> 0
+['.####.']                 -> 4
+arrows ['RRR', 'LLD', 'RRD'] -> 1
+arrows ['RRRR', 'LLLL', 'RRRR', 'LLLL'] -> 3
+arrows ['R'] -> 0

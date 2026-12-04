@@ -1,0 +1,8 @@
+target=5 k=2 -> [1, 4, 7]
+target=5 k=0 -> [5]
+target=7 k=3 -> [3, 6]
+target=3 k=2 -> [0, 2, 6, 8]
+target=4 k=5 -> [0, 8]
+target=8 k=10 -> []
+single node, k=3 -> []
+minimal: [1, 4, 7]

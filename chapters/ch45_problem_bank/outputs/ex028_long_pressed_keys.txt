@@ -1,0 +1,13 @@
+name='alex' typed='aaleex': True
+name='saeed' typed='ssaaedd': False
+name='alex' typed='alexxr': False
+name='alex' typed='alexxx': True
+name='leelee' typed='lleeelee': True
+name='leelee' typed='lelee': False
+name='alex' typed='xalex': False
+name='a' typed='a': True
+name='abc' typed='ab': False
+runs of 'aabccc': [('a', 2), ('b', 1), ('c', 3)]
+brute force agrees: True
+run-length agrees: True
+minimal version: True False

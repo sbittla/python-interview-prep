@@ -39,6 +39,14 @@ def brute_force(nums: list[int]) -> list[int]:
     raise NotImplementedError("TODO")
 
 
+def wrong_plain_division(nums: list[int]) -> list[int]:
+    """Wrong-but-tempting: total // x crashes as soon as nums contains a 0."""
+    total = 1
+    for x in nums:
+        total *= x
+    return [total // x for x in nums]
+
+
 def with_division(nums: list[int]) -> list[int]:
     """The tempting O(n) shortcut, made correct by counting zeros."""
     raise NotImplementedError("TODO")
@@ -51,6 +59,10 @@ def solve(nums: list[int]) -> list[int]:
 def main() -> None:
     for case in [[1, 2, 3, 4], [2, 0, 5], [0, 0, 3], [-1, 1, 0, -3, 3], [5, 7]]:
         print(f"{case!s:<18} -> {solve(case)}  agree={solve(case) == brute_force(case) == with_division(case)}")
+    try:
+        wrong_plain_division([2, 0, 5])
+    except ZeroDivisionError as exc:
+        print("plain-division(wrong) on [2, 0, 5]: ZeroDivisionError:", exc)
 
 
 if __name__ == "__main__":

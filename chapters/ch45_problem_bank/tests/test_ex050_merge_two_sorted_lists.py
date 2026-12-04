@@ -16,7 +16,7 @@ def test_examples(load):
 def test_edge_cases(load, a, b):
     m = load(NAME)
     assert m.to_list(m.solve(m.build(a), m.build(b))) == sorted(a + b)
-    assert m.to_list(m.interview_version(m.build(a), m.build(b))) == sorted(a + b)
+    assert m.to_list(m.minimal(m.build(a), m.build(b))) == sorted(a + b)
 
 
 def test_stable_on_ties(load):
@@ -34,3 +34,4 @@ def test_random_matches_brute_force(load):
         b = sorted(rng.randint(-9, 9) for _ in range(rng.randint(0, 10)))
         got = m.to_list(m.solve(m.build(a), m.build(b)))
         assert got == m.to_list(m.brute_force(m.build(a), m.build(b)))
+        assert got == m.to_list(m.minimal(m.build(a), m.build(b)))

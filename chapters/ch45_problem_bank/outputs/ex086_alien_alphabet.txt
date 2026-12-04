@@ -1,0 +1,11 @@
+['wrt', 'wrf', 'er', 'ett', 'rftt'] -> 'wertf'
+['z', 'x', 'z'] -> ''
+['abc', 'ab'] -> ''
+['ba', 'bc'] -> 'abc'
+['z', 'z'] -> 'z'
+['qa', 'qb', 'pa'] -> 'abqp'
+['cab', 'cba', 'a'] -> 'cab'
+26 words in reverse English order -> 'zyxwvutsrqponmlkjihgfedcba'
+brute force agrees: True
+fifo Kahn may differ: 'acbd' vs heap 'abcd'
+minimal: 'wertf'

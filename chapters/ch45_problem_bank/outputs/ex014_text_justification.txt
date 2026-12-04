@@ -1,0 +1,22 @@
+width 16:
+  |This    is    an|
+  |example  of text|
+  |justification.  |
+width 16:
+  |What   must   be|
+  |acknowledgment  |
+  |shall be        |
+width 20:
+  |Science  is  what we|
+  |understand      well|
+  |enough to explain to|
+  |a  computer.  Art is|
+  |everything  else  we|
+  |do                  |
+width 7:
+  |exactly|
+width 3:
+  |a b|
+  |c d|
+  |e  |
+round-robin and minimal agree: True

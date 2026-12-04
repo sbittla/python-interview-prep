@@ -10,38 +10,57 @@ Train a byte-level byte-pair-encoding (BPE) tokenizer on ``data/corpus.txt``.
 - Pre-tokenize the text into "words" with the regex ``PRETOKEN`` (a leading space stays
   attached to the word, as in GPT-2) and count each distinct word once with its frequency.
 - Repeat ``num_merges`` times: count all adjacent id pairs (weighted by word frequency),
-  pick the most frequent pair (ties: the smallest pair tuple), give it the next new id
-  (256, 257, ...), and replace every occurrence in every word.
+  pick the most frequent pair, give it the next new id (256, 257, ...), and replace every
+  occurrence in every word, scanning left to right (so ``a a a`` with pair ``(a, a)``
+  becomes ``aa a``).
+- **Tie-breaking (documented, deterministic):** among pairs with the highest count, pick
+  the *smallest pair of ids* ``(a, b)`` in tuple order. Never rely on ``Counter`` or dict
+  iteration order: it depends on insertion order, so an unrelated change in how you build
+  the counts would silently change the merges. Real tokenizers each pick their own rule;
+  what matters is that training is reproducible and the merge list is saved in order.
 - Return the ordered list of merges and the vocabulary ``id -> bytes``.
 
 Examples
 --------
->>> merges, vocab = train_bpe("aaab aaab", 2)
->>> [vocab[256 + i] for i in range(2)]
-[b'aa', b'aaa']
+>>> merges, vocab = train_bpe("aaab aaab", 5)
+>>> [vocab[256 + i] for i in range(len(merges))]
+[b'aa', b'ab', b'aaab']
+
+Step 2 is a tie: ``(aa, a)`` and ``(a, b)`` both occur twice; ``(97, 98) < (256, 97)``,
+so ``ab`` wins. Step 4 stops: the only pair left, ``( , aaab)``, occurs once.
 
 Constraints
 -----------
 - Deterministic: same corpus and ``num_merges`` -> same merges.
-- Stop early if no pair occurs at least twice.
+- Stop early if no pair occurs at least twice (a merge used once saves one token
+  and costs a vocabulary slot).
+- Merges never cross pre-token boundaries.
+
+Edge cases
+----------
+- Empty corpus or a single byte: no merges.
+- Overlapping pairs ``aaa``: counted twice, merged once (left to right).
+- Non-ASCII text: a character is several bytes; merges can join or split them.
+- ``num_merges`` larger than possible: stop early, ``len(merges) < num_merges``.
 
 Hints
 -----
 - Work on a ``dict[tuple[int, ...], int]`` of word -> frequency, not on the raw text.
 - ``merge_ids`` walks the list once: if ``ids[i:i+2] == pair`` emit ``new_id`` and skip 2.
-- ``max(counts.items(), key=lambda kv: (kv[1], -kv[0][0], -kv[0][1]))`` = highest count,
-  smallest pair on ties.
+- ``max(counts, key=lambda p: (counts[p], -p[0], -p[1]))`` = highest count, smallest
+  pair on ties.
 
 Approach ladder
 ---------------
-1. Brute force — recount pairs over the whole raw byte stream after every merge:
-   O(M · N) for M merges over N bytes.
+1. Brute force — ``train_bpe_naive``: keep every pre-token *occurrence* (no dedup) and
+   recount all pairs after every merge: O(M · N) for M merges over N bytes.
 2. Improved   — count over *distinct pre-tokenized words* weighted by frequency:
-   O(M · U) where U = total bytes of unique words (much smaller than N). This is what
-   we implement and what most teaching implementations do.
+   O(M · U) where U = total bytes of unique words (here 6,231 corpus bytes collapse to
+   143 distinct pre-tokens). Same merges, because a pair's count is the same sum either
+   way. This is ``train_bpe``.
 3. Optimal    — keep a pair->count index and a pair->words inverted index and update only
    the words that contain the merged pair (plus a heap for the max): near O(N log V)
-   overall. Production trainers (e.g. Rust implementations) do this.
+   overall. Optimised trainers do this; it is described, not implemented here.
 
 Follow-ups
 ----------
@@ -90,6 +109,30 @@ def merge_ids(ids: tuple[int, ...], pair: tuple[int, int], new_id: int) -> tuple
     return tuple(out)
 
 
+def best_pair(counts: Counter) -> tuple[tuple[int, int], int]:
+    """Highest count; ties -> smallest (a, b). Independent of Counter insertion order."""
+    pair = max(counts, key=lambda p: (counts[p], -p[0], -p[1]))
+    return pair, counts[pair]
+
+
+def train_bpe_naive(text: str, num_merges: int):
+    """Rung 1: every pre-token occurrence kept separately; recount everything each step."""
+    seqs = [tuple(w.encode("utf-8")) for w in pretokenize(text)]
+    vocab = {i: bytes([i]) for i in range(256)}
+    merges: list[tuple[int, int]] = []
+    for step in range(num_merges):
+        counts: Counter = Counter(p for ids in seqs for p in zip(ids, ids[1:]))
+        if not counts:
+            break
+        pair, cnt = best_pair(counts)
+        if cnt < 2:
+            break
+        merges.append(pair)
+        vocab[256 + step] = vocab[pair[0]] + vocab[pair[1]]
+        seqs = [merge_ids(ids, pair, 256 + step) for ids in seqs]
+    return merges, vocab
+
+
 def train_bpe(text: str, num_merges: int):
     """Return (merges, vocab): merges is a list of pairs; vocab maps id -> bytes."""
     words = word_freqs(text)
@@ -99,7 +142,7 @@ def train_bpe(text: str, num_merges: int):
         counts = get_pair_counts(words)
         if not counts:
             break
-        pair, cnt = max(counts.items(), key=lambda kv: (kv[1], -kv[0][0], -kv[0][1]))
+        pair, cnt = best_pair(counts)
         if cnt < 2:
             break
         new_id = 256 + step
@@ -134,6 +177,9 @@ def main() -> None:
 
     toy_merges, toy_vocab = train_bpe("aaab aaab", 5)
     print(f"toy 'aaab aaab' merges: {[toy_vocab[256 + i] for i in range(len(toy_merges))]}")
+    print(f"tie at step 2: (a,b)={(97, 98)} beats (aa,a)={(256, 97)}")
+    print(f"naive rung gives the same merges: {train_bpe_naive(text, 120)[0] == merges}")
+    print(f"empty corpus: {train_bpe('', 10)[0]}  one char: {train_bpe('a', 10)[0]}")
 
 
 if __name__ == "__main__":

@@ -28,7 +28,8 @@ Approach ladder
 ---------------
 1. Brute force — generate all n! permutations and dedupe with a set: wasted work when many repeat.
 2. Optimal    — sorted + "previous equal value unused" skip, or a Counter of remaining values.
-   Work is proportional to (number of distinct permutations) * n.
+   No duplicate leaf is ever reached: O(n^2 * P) time for P distinct permutations (at most n * P
+   nodes, each looping over n indices), O(n) extra space.
 
 Follow-ups
 ----------

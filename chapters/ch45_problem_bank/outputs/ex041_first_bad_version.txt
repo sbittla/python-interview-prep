@@ -1,0 +1,9 @@
+n=5 first_bad=4: found 4, calls used: 3
+n=1 first_bad=1: found 1, calls used: 1
+n=3 first_bad=None: found -1, calls used: 2
+n=0 first_bad=None: found -1, calls used: 0
+n=10 first_bad=1: found 1, calls used: 4
+n=10 first_bad=10: found 10, calls used: 3
+n=2147483647 first_bad=1702766719: found 1702766719, calls used: 31
+n=1000 first_bad=700: brute force agrees: True, calls used: 700 vs 10
+minimal version: 700

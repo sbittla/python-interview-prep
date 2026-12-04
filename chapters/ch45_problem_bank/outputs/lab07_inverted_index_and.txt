@@ -1,0 +1,9 @@
+postings for 'invoice': [0, 1, 2, 3]
+query 'invoice REFUND'   -> [0, 2]
+query 'invoice'          -> [0, 1, 2, 3]
+query 'refund unicorn'   -> []
+query 'invoice invoice'  -> [0, 1, 2, 3]
+query '?!'               -> []
+query ''                 -> []
+brute force agrees: True
+minimal agrees: True

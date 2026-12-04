@@ -1,5 +1,6 @@
 x = [0.8 1.4]  residual ||Ax-b|| < 1e-12: True
 inv(A) @ b agrees: True
+cramer agrees: True
 gauss_solve agrees: True
 det(A) = 5.0
 

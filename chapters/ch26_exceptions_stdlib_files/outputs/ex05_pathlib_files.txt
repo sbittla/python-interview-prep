@@ -16,7 +16,12 @@ parent name: notes | exists: True
 txt files: ['2025.txt', 'todo.txt']
 
 == count_lines (streaming) ==
-todo.txt lines: 3
+count_lines_naive -> 4
+count_lines_read  -> 3
+count_lines       -> 3
+
+== atomic_write_text ==
+content: 'replaced\n' | leftovers: ['todo.txt']
 
 == binary vs text ==
 raw bytes: b'caf\xe9'

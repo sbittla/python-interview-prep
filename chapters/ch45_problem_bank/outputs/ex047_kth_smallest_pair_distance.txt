@@ -1,0 +1,9 @@
+k=1 in [1, 3, 1]: 0
+k=2 in [1, 1, 1]: 0
+k=3 in [1, 6, 1]: 5
+k=1 in [4, 9]: 5
+k=6 in [9, 2, 7, 2, 5]: 4
+all 28 ranks agree with brute force: True
+heap version agrees: True
+n=10^4 median distance: 8787
+minimal version: 9

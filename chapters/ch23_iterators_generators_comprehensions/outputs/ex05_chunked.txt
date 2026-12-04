@@ -7,4 +7,5 @@ padded  : [('a', 'b', 'c'), ('d', 'e', 'f'), ('g', '-', '-')]
 zip trick drops tail: [(0, 1, 2), (3, 4, 5)]
 from generator: [[0, 1, 4, 9], [16, 25, 36, 49], [64, 81]]
 infinite stream, first two chunks: [0, 1, 2, 3, 4] [5, 6, 7, 8, 9]
-ValueError: n must be >= 1
+ValueError at call time: n must be >= 1
+chunked_manual raises only on next(): n must be >= 1

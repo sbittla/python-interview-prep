@@ -28,6 +28,16 @@ Approach ladder
    n + n/2 + n/4 + ... = O(n), worst case O(n^2) (made unlikely by randomness).
    Use a three-way partition so heavy duplicates do not degrade it.
 
+Wrong-but-tempting
+------------------
+- Looking for index k - 1 in ASCENDING order: that is the k-th SMALLEST.
+  The k-th largest sits at ascending index n - k.
+- A two-way (Lomuto) partition with `<`: on all-equal input every partition
+  peels off one element, so quickselect degrades to O(n^2).
+- A max-heap of all n items popped k times is O(n + k log n), fine, but
+  "a heap of size k" must be a MIN-heap: its root is the k-th largest.
+- Mutating the caller's list in place without saying so.
+
 Follow-ups
 ----------
 - Guaranteed O(n): median-of-medians pivot (rarely coded in interviews; name it).

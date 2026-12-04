@@ -3,3 +3,4 @@
 [(3, None), (3, 0), (3, None)] -> copy [(3, None), (3, 0), (3, None)] | original intact: True | shares nodes: False
 [(1, 0)] -> copy [(1, 0)] | original intact: True | shares nodes: False
 [] -> copy [] | original intact: True | shares nodes: False
+minimal: [(1, 1), (2, 0)]

@@ -56,9 +56,14 @@ Follow-ups
 - ReAct vs native function calling: ReAct is provider-agnostic and shows reasoning; native tool
   calls give structured arguments and fewer parse failures.
 - How would you add a token budget as another stop condition?
+- Repeat detection only compares with the previous step, so an A, B, A, B cycle runs until
+  ``max_steps``. Detect it with a set of seen (tool, input) pairs — but a legitimate retry after
+  a transient error looks identical, so count repeats rather than stop at the first.
 """
 from __future__ import annotations
 
+import ast
+import operator
 import re
 from dataclasses import dataclass, field
 from typing import Callable
@@ -152,11 +157,26 @@ def lookup(query: str) -> str:
     return FACTS[key]
 
 
+_OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
+        ast.Div: operator.truediv, ast.USub: operator.neg}
+
+
 def calculate(expression: str) -> str:
-    # Demo-grade guard; Exercise 10 replaces eval with a real AST-based evaluator.
-    if not re.fullmatch(r"[\d\s+\-*/().]+", expression) or "**" in expression:
-        raise ValueError("only + - * / and parentheses are allowed")
-    return str(eval(expression, {"__builtins__": {}}))  # input restricted by the regex above
+    """Arithmetic on numbers with + - * / and parentheses. Never ``eval`` model output: walk the
+    parsed AST and allow only these node types."""
+    def ev(node: ast.AST):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](ev(node.left), ev(node.right))
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
+            return _OPS[type(node.op)](ev(node.operand))
+        raise ValueError("only numbers, + - * / and parentheses are allowed")
+    try:
+        tree = ast.parse(expression, mode="eval")
+    except SyntaxError:
+        raise ValueError(f"cannot parse {expression!r}") from None
+    return str(ev(tree.body))
 
 
 class Scripted:

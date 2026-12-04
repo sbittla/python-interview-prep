@@ -3,3 +3,4 @@
 [0, 0, 3]          -> [0, 0, 0]  agree=True
 [-1, 1, 0, -3, 3]  -> [0, 0, 9, 0, 0]  agree=True
 [5, 7]             -> [7, 5]  agree=True
+plain-division(wrong) on [2, 0, 5]: ZeroDivisionError: integer division or modulo by zero

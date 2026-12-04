@@ -25,10 +25,11 @@ Constraints
 
 Approach ladder
 ---------------
-1. Buggy  — `round()` is round-half-even; `//` floors; `%` takes the sign of the divisor.
+1. Buggy  — `round()` is round-half-even; `//` floors; `%` takes the sign of the divisor. O(1), wrong results.
 2. Fixed  — `Decimal(value).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)`;
    truncating division via `q = abs(a) // abs(b)` with the sign restored.
-   (`int(a / b)` looks right but goes through float and breaks above 2**53.)
+   (`int(a / b)` looks right but goes through float and breaks above 2**53.) O(1) per call for fixed-size
+   numbers; huge ints cost O(digits) per operation.
 
 Follow-ups
 ----------

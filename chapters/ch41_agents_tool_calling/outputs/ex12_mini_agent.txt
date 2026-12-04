@@ -1,0 +1,24 @@
+== small refund, flaky DB: stop=final steps=4 slept=[0.5, 1.0]
+   tools=['find_orders', 'get_order', 'refund'] refunds={'A-1001': 2599}
+   answer={"message": "Your refund is on its way.", "order_id": "A-1001", "refunded_cents": 2599, "status": "refunded"}
+== over limit, not approved: stop=final steps=4 slept=[]
+   tools=['find_orders', 'get_order', 'refund'] refunds={}
+   answer={"message": "A colleague will review this: refund above the approval limit was not approved; escalate to a human", "order_id": "A-1002", "refunded_cents": 0, "status": "escalated"}
+== over limit, approved: stop=final steps=4 slept=[]
+   tools=['find_orders', 'get_order', 'refund'] refunds={'A-1002': 12000}
+   answer={"message": "Your refund is on its way.", "order_id": "A-1002", "refunded_cents": 12000, "status": "refunded"}
+== sloppy final answer: stop=final steps=5 slept=[]
+   tools=['find_orders', 'get_order', 'refund'] refunds={'A-1001': 2599}
+   answer={"message": "Your refund is on its way.", "order_id": "A-1001", "refunded_cents": 2599, "status": "refunded"}
+== no orders: stop=final steps=2 slept=[]
+   tools=['find_orders'] refunds={}
+   answer={"message": "I found no orders for that address.", "order_id": null, "refunded_cents": 0, "status": "no_action"}
+== tiny step limit: stop=max_steps steps=2 slept=[]
+   tools=['find_orders', 'get_order'] refunds={}
+   answer=null
+== one conversation, three requests, context budget 300
+   Order for ana@example.com arrived broken -> refunded  history=156 tokens
+   Refund A-1001 for ana@example.com again  -> escalated history=275 tokens
+   Refund for zed@example.com please        -> no_action history=325 tokens
+   refunds={'A-1001': 2599}; largest prompt sent: 283 tokens
+   budget 120: stop=context_overflow steps=3

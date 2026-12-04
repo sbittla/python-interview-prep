@@ -99,7 +99,7 @@ class Stream:
 
 def parse(line: str) -> dict | None:
     parts = line.split()
-    if len(parts) != 6 or not parts[5].isdigit():
+    if len(parts) != 6 or not parts[5].isdecimal():
         return None
     ts, level, method, path, status, ms = parts
     return {"minute": ts[11:16], "level": level, "path": path, "ms": int(ms)}
@@ -142,12 +142,14 @@ def main() -> None:
     print("levels:", log_records().group_count(lambda r: r["level"]))
 
     # Laziness on a real file: stop after the first two slow requests.
-    raw = Stream(open(LOG, encoding="utf-8"))
-    recs = raw.map(parse).filter(lambda r: r is not None)
-    slow2 = recs.filter(lambda r: r["ms"] >= 500).take(2).to_list()
-    raw._source.close()
+    with open(LOG, encoding="utf-8") as f:
+        total_lines = sum(1 for _ in f)
+    with open(LOG, encoding="utf-8") as f:
+        raw = Stream(f)
+        recs = raw.map(parse).filter(lambda r: r is not None)
+        slow2 = recs.filter(lambda r: r["ms"] >= 500).take(2).to_list()
     print("first two slow:", [(r["minute"], r["path"], r["ms"]) for r in slow2])
-    print("lines read to find them:", raw.emitted, "of 26")
+    print(f"lines read to find them: {raw.emitted} of {total_lines}")
 
 
 if __name__ == "__main__":

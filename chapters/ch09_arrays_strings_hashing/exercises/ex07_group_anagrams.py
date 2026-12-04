@@ -46,6 +46,14 @@ def by_sorted_key(words: list[str]) -> list[list[str]]:
     raise NotImplementedError("TODO")
 
 
+def wrong_set_key(words: list[str]) -> list[list[str]]:
+    """Wrong-but-tempting: frozenset(word) forgets how often each letter occurs."""
+    groups: dict[frozenset[str], list[str]] = defaultdict(list)
+    for w in words:
+        groups[frozenset(w)].append(w)
+    return _finish(groups.values())
+
+
 def count_key(word: str) -> tuple[int, ...]:
     raise NotImplementedError("TODO")
 
@@ -59,6 +67,7 @@ def main() -> None:
     print("groups:", solve(words))
     print("agree :", solve(words) == by_sorted_key(words) == brute_force(words))
     print("edge  :", solve([]), solve([""]), solve(["", "", "a"]))
+    print("set-key(wrong):", wrong_set_key(["aab", "abb", "ab"]), "vs", solve(["aab", "abb", "ab"]))
     print("key   :", "".join(sorted("listen")), count_key("ab")[:3])
 
 

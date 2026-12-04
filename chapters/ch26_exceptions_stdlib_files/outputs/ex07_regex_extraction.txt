@@ -3,6 +3,7 @@
 {'date': '2026-01-05', 'time': '09:15:09', 'level': 'WARN', 'component': 'auth', 'message': 'user=bob@example.org failed password ip=10.0.0.15'}
 {'date': '2026-01-05', 'time': '09:16:44', 'level': 'ERROR', 'component': 'db', 'message': 'query timeout after 3000ms request_id=REQ-48213'}
 None
+split rung, garbage line: {'date': 'this', 'time': 'line', 'level': 'is', 'component': 'garbage', 'message': 'and should be skipped'}
 
 == level_counts == {'ERROR': 2, 'INFO': 3, 'WARN': 2}
 == emails == ['alice@example.com', 'bob@example.org', 'carol.smith@example.co.uk']

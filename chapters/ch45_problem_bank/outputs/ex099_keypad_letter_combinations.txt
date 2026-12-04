@@ -1,0 +1,7 @@
+'23'   ->  9 combos ['ad', 'ae', 'af', 'bd', 'be', 'bf', 'cd', 'ce', 'cf']
+'7'    ->  4 combos ['p', 'q', 'r', 's']
+'79'   -> 16 combos ['pw', 'px', 'py', 'pz', '...']
+''     ->  0 combos []
+'2345678' count = 2916 (3^6 * 4^1 = 2916)
+'201' -> ValueError: digit '0' has no letters
+rungs agree on '2793': True

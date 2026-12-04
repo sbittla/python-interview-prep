@@ -1,0 +1,13 @@
+'aacecaaa' -> 'aaacecaaa'
+'abcd' -> 'dcbabcd'
+'' -> ''
+'a' -> 'a'
+'aaaa' -> 'aaaa'
+'abab' -> 'babab'
+'racecar' -> 'racecar'
+'#a' -> 'a#a'
+'ab#ba#c' -> 'c#ab#ba#c'
+50002-char case: characters added = 1, palindrome: True
+brute force agrees: True
+minimal agrees: True
+'#' separator bug on '#a': '#a' vs correct 'a#a'

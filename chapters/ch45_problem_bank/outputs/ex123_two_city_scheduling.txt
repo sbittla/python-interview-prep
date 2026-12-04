@@ -1,0 +1,8 @@
+costs=[[10, 20], [30, 200], [400, 50], [30, 20]] -> 110
+costs=[[5, 5], [7, 7]] -> 12
+costs=[] -> 0
+costs=[[1, 100], [2, 100], [3, 100], [4, 100]] -> 203
+sample -> 1859
+brute force agrees: True
+dp agrees: True
+minimal version: 1859

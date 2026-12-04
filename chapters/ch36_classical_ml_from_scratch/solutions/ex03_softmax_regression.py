@@ -26,12 +26,19 @@ Approach ladder
 1. Naive — exp(Z)/sum(exp(Z)): overflows (inf/inf = NaN) for logits ≳ 710.
 2. Stable — subtract the row max before exponentiating (softmax is shift-invariant).
 3. Efficient gradient — dL/dZ = (P − Y)/n; dW = Xᵀ(P − Y)/n. O(ndk) per epoch, fully vectorised;
-   never loop over classes or samples.
+   never loop over classes or samples. Why move up: a Python loop over k classes and n samples
+   does the same O(ndk) work in the interpreter instead of in BLAS. Inference: O(dk) per example; memory O(dk) parameters.
 
 Hints
 -----
 - For cross-entropy use log-softmax = Z − max − log Σ exp(Z − max) to avoid log(0).
 - With k = 2, softmax regression is equivalent to logistic regression on the logit difference.
+
+Wrong-but-tempting
+------------------
+- np.log(softmax(Z)): log(0) = −inf as soon as a probability underflows; use log-softmax.
+- Subtracting one global max for the whole batch instead of each row's max.
+- Looping over classes to build K one-vs-rest logistic models and calling it softmax regression.
 
 Follow-ups
 ----------

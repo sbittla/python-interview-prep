@@ -40,10 +40,27 @@ Hints
 
 Approach ladder
 ---------------
-1. Brute force — try every subset of messages and keep the best that fits: O(2^n).
-2. Optimal    — recency-greedy: system prompt + newest-first until full: O(n). Recency is
-   what matters in chat, and contiguity keeps the dialogue coherent, so greedy is both
-   simpler and *better* than an optimal knapsack here.
+1. Brute force — ``fit_messages_naive``: while the total is over budget, delete the
+   oldest non-system turn and recount everything: O(n^2) token counting. Same result.
+2. Optimal    — ``fit_messages``: one backward pass, newest-first, stop at the first turn
+   that does not fit: O(n). (A knapsack that maximises tokens used would pick a
+   non-contiguous subset: more tokens, incoherent dialogue. Recency + contiguity is the
+   right objective here, and greedy solves it exactly.)
+
+Edge cases
+----------
+- ``budget == 0`` / ``len(tokens) == budget`` / ``len(tokens) < budget``.
+- ``middle`` with budget 1 (marker only) and budget 2 (head 1 + marker, tail 0).
+- No system message; only a system message; system alone over budget -> ``ValueError``.
+- ``reserve_for_output >= context_window`` -> nothing fits -> ``ValueError``.
+- Token counts are tokenizer-specific: always count with the *target model's* tokenizer.
+
+Wrong but tempting
+------------------
+- Truncating characters (``text[:budget]``) instead of tokens.
+- Forgetting ``reserve_for_output``: the prompt fits but the answer is cut off.
+- Skipping a long middle turn and keeping older ones: the model sees a reply to a
+  question it never saw.
 
 Follow-ups
 ----------
@@ -95,16 +112,31 @@ def fit_messages(messages: list[tuple[str, str]], context_window: int,
     kept_head = [messages[0]] if has_system else []
     rest = messages[1:] if has_system else messages
     used = sum(message_cost(t) for _, t in kept_head)
+    if used > budget:
+        raise ValueError("system prompt alone exceeds the budget")
     tail: list[tuple[str, str]] = []
     for role, text in reversed(rest):
         cost = message_cost(text)
         if used + cost > budget:
-            break
+            break  # stop: skipping would leave a hole in the dialogue
         tail.append((role, text))
         used += cost
     if rest and not tail:
         raise ValueError("system prompt + latest message exceed the budget")
     return kept_head + tail[::-1]
+
+
+def fit_messages_naive(messages: list[tuple[str, str]], context_window: int,
+                       reserve_for_output: int) -> list[tuple[str, str]]:
+    """Rung 1: drop the oldest non-system turn and recount everything: O(n^2)."""
+    budget = context_window - reserve_for_output
+    kept = list(messages)
+    first = 1 if kept and kept[0][0] == "system" else 0
+    while sum(message_cost(t) for _, t in kept) > budget:
+        if len(kept) - first <= 1:
+            raise ValueError("system prompt + latest message exceed the budget")
+        del kept[first]
+    return kept
 
 
 def main() -> None:
@@ -128,10 +160,20 @@ def main() -> None:
         used = sum(message_cost(t) for _, t in kept)
         print(f"window={window:3d} reserve=16 -> kept {len(kept)} msgs, {used} tokens: "
               f"{[r[0] + ':' + str(i) for i, r in enumerate(chat) if r in kept]}")
-    try:
-        fit_messages(chat, 20, reserve_for_output=16)
-    except ValueError as e:
-        print(f"window=20 -> ValueError: {e}")
+    for window in [40, 20]:
+        try:
+            fit_messages(chat, window, reserve_for_output=16)
+        except ValueError as e:
+            print(f"window={window:3d} -> ValueError: {e}")
+
+    def outcome(fn, w):
+        try:
+            return fn(chat, w, 16)
+        except ValueError:
+            return "ValueError"
+    same = all(outcome(fit_messages, w) == outcome(fit_messages_naive, w) for w in range(0, 140))
+    print(f"naive O(n^2) rung agrees for every window 0..139: {same}")
+    print(f"middle budget=2: {truncate(list('abcdefgh'), 2, 'middle')}")
 
 
 if __name__ == "__main__":

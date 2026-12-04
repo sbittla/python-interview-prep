@@ -35,11 +35,17 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — ``except Exception: raise ConfigError("bad config")``: the caller loses *why*.
-2. Improved   — put the original message into the new message; still loses type and traceback.
-3. Optimal    — ``raise ConfigError(...) from exc`` keeps the full original exception on
-   ``__cause__`` (and the traceback prints "The above exception was the direct cause...");
+1. Brute force — ``except Exception: raise ConfigError("bad config")``: one vague message for every
+   failure, and genuine bugs (a typo raising ``NameError``) are disguised as config errors. The
+   original survives only as the implicit ``__context__``, which the traceback words as
+   "During handling of the above exception, another exception occurred" — it reads like a crash
+   in the handler.
+2. Improved   — catch specific exceptions and put the original message into the new one; the
+   caller still cannot inspect the original *object* programmatically by intent.
+3. Optimal    — ``raise ConfigError(...) from exc`` stores the original on ``__cause__`` and the
+   traceback says "The above exception was the direct cause of the following exception";
    use ``from None`` only when the inner error is pure noise.
+All rungs are O(1) extra work per failure; what improves is the debugging information kept.
 
 Hints
 -----
@@ -55,6 +61,7 @@ Follow-ups
 from __future__ import annotations
 
 import json
+import operator
 
 
 class ConfigError(Exception):
@@ -66,17 +73,21 @@ def load_config(text: str) -> dict:
         raw = json.loads(text)
     except json.JSONDecodeError as exc:
         raise ConfigError("config is not valid JSON") from exc
+    if not isinstance(raw, dict):                 # '[1, 2]' or 'null' parse fine
+        raise ConfigError(f"config must be a JSON object, got {type(raw).__name__}")
     try:
         host = raw["host"]
         port = raw["port"]
     except KeyError as exc:
         raise ConfigError(f"missing key: {exc.args[0]}") from exc
     try:
-        port_ok = isinstance(port, int) and not isinstance(port, bool) and 1 <= port <= 65535
-        if not port_ok:
-            raise ValueError(port)
-    except ValueError:
+        port = operator.index(port)               # TypeError for "80", 80.0, None
+    except TypeError:
+        # The TypeError text ("'str' object cannot be interpreted as an integer") is noise to a
+        # config author: suppress it.
         raise ConfigError("port must be an int in 1..65535") from None
+    if isinstance(raw["port"], bool) or not 1 <= port <= 65535:   # True is an int too
+        raise ConfigError("port must be an int in 1..65535")
     if not isinstance(host, str) or not host:
         raise ConfigError("host must be a non-empty string")
     return {"host": host, "port": port}
@@ -115,6 +126,7 @@ def main() -> None:
         '{"port": 8080}',
         '{"host": "db", "port": "80"}',
         '{"host": "db", "port": 70000}',
+        '[1, 2]',
     ]
     for text in samples:
         print(f"input: {text}")

@@ -1,5 +1,5 @@
 """
-Exercise 12 — defaultdict Phantom Keys, Counter Drops   [Tier: ★ Core]
+Exercise 12 — defaultdict Phantom Keys, Counter Drops   [Tier: ◆ Extended]
 Chapter 07 · Pattern: find-and-fix (collections) · Target time: 10 min
 
 Problem
@@ -28,10 +28,10 @@ Constraints
 Approach ladder
 ---------------
 1. Buggy  — `d[k]` on a defaultdict calls the factory and stores the result;
-   `Counter.__sub__` keeps only positive counts.
+   `Counter.__sub__` keeps only positive counts. O(q) / O(n), wrong results.
 2. Fixed  — use `k in d` or `d.get(k)` for read-only checks; use
    `Counter.subtract()` on a copy (it keeps zeros and negatives), adding missing
-   order keys explicitly.
+   order keys explicitly. O(q) lookups; O(n + m) for the stock.
 
 Follow-ups
 ----------

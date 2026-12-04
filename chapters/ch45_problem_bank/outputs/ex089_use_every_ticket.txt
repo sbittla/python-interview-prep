@@ -1,0 +1,8 @@
+from JFK with [('MUC', 'LHR'), ('JFK', 'MUC'), ('SFO', 'SJC'), ('LHR', 'SFO')] -> ['JFK', 'MUC', 'LHR', 'SFO', 'SJC']
+from A with [('A', 'B'), ('A', 'C'), ('C', 'A')] -> ['A', 'C', 'A', 'B']
+from X with [] -> ['X']
+from A with [('A', 'B'), ('A', 'B'), ('B', 'A')] -> ['A', 'B', 'A', 'B']
+from JFK with [('JFK', 'SFO'), ('JFK', 'ATL'), ('SFO', 'ATL'), ('ATL', 'JFK'), ('ATL', 'SFO')] -> ['JFK', 'ATL', 'JFK', 'SFO', 'ATL', 'SFO']
+100000-ticket chain: 100001 airports, ends at P100000
+brute force agrees: True
+minimal: ['A', 'C', 'A', 'B']

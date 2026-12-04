@@ -1,0 +1,9 @@
+n=3 red=[(0, 1), (1, 2)] blue=[] -> [0, 1, -1]
+n=3 red=[(0, 1)] blue=[(1, 2)] -> [0, 1, 2]
+n=3 red=[(0, 1)] blue=[(2, 1)] -> [0, 1, -1]
+n=2 red=[(0, 0)] blue=[(0, 1)] -> [0, 1]
+n=5 red=[(0, 1), (1, 2), (2, 3), (3, 4)] blue=[(1, 2), (2, 3), (3, 1)] -> [0, 1, 2, 3, 7]
+n=1 red=[] blue=[] -> [0]
+alternating line of 10000: last station at 9999
+brute force agrees: True
+minimal: [0, 1, 2]

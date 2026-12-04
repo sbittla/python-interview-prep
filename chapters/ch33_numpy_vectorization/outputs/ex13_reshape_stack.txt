@@ -14,11 +14,11 @@ m.T.reshape(-1): [0 3 1 4 2 5]
 m.T is a view  : True  contiguous: False
 
 == stack vs concatenate ==
-stack axis0 : (2, 2)  stack axis1: (2, 2)
-concatenate : (4,)
-vstack/hstack: (2, 2) (4,)
-u[:, None] / u[None, :]: (2, 1) (1, 2)
-squeeze/expand_dims    : (3,) (1, 2)
+stack axis0 : (2, 3)  stack axis1: (3, 2)
+concatenate : (6,)
+vstack/hstack: (2, 3) (6,)
+u[:, None] / u[None, :]: (3, 1) (1, 3)
+squeeze/expand_dims    : (3,) (1, 3)
 
 == to_batches ==
 batches shape: (3, 2, 2)
@@ -42,6 +42,7 @@ real rows recovered: True
  [ 8  9 12 13]
  [10 11 14 15]]
 (32,48,3) p=8 -> (24, 192)
-loop agrees     : True
+loop agrees     : True  row loop agrees: True
+patchify output is a copy: True
 round trip exact: True
 p=5 -> ValueError: H and W must be divisible by p

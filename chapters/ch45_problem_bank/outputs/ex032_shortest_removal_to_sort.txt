@@ -1,0 +1,11 @@
+shortest removal for [1, 2, 3, 10, 4, 2, 3, 5]: 3
+shortest removal for [5, 4, 3, 2, 1]: 4
+shortest removal for [1, 2, 3]: 0
+shortest removal for []: 0
+shortest removal for [7]: 0
+shortest removal for [1, 2, 3, 3, 0, 3]: 1
+shortest removal for [10, 1, 2, 3]: 1
+shortest removal for [1, 2, 3, 0]: 1
+brute force agrees: True
+prefix/suffix flags agree: True
+minimal version: 4

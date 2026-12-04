@@ -7,6 +7,7 @@ loop agrees   : True
 np.eye agrees : True
 round trip    : [2 0 1 2]
 empty         : (0, 4)
+float label   : ValueError: labels must be integers, got dtype float64
 bad label     : ValueError: label out of range
 
 == categorical strings ==

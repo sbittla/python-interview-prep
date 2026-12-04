@@ -26,9 +26,9 @@ Constraints
 Approach ladder
 ---------------
 1. Buggy  — closures capture VARIABLES, not values; assignment inside a function
-   makes a name local to that function for the whole body.
+   makes a name local to that function for the whole body. O(n) to build, wrong results.
 2. Fixed  — bind the current value with a default argument (`lambda x, i=i: x * i`)
-   or `functools.partial`; declare `nonlocal count` in the counter.
+   or `functools.partial`; declare `nonlocal count` in the counter. O(n) to build, O(1) per call.
 
 Follow-ups
 ----------

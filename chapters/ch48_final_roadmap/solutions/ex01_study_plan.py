@@ -1,5 +1,5 @@
 """
-Exercise 01 — Study-Plan Generator                            [Tier: ★ Core]
+Exercise 01 — Study-Plan Generator                            [Tier: ◆ Extended]
 Chapter 48 · Pattern: data modelling + formatting · Target time: 25 min
 
 Problem

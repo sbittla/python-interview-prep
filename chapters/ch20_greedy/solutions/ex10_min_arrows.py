@@ -27,14 +27,18 @@ Constraints
 
 Approach ladder
 ---------------
-1. Arrows — brute force tries arrow positions at every endpoint subset (exponential). Greedy:
-   sort by right end, shoot at the right end of the first unburst balloon; it bursts every
-   balloon that starts at or before that point. O(n log n).
+1. Arrows — brute force: some optimal answer shoots only at right ends (slide any arrow
+   right until it hits a right end), so try subsets of right ends, smallest first.
+   O(2^n * n^2). Greedy: sort by right end, shoot at the right end of the first unburst
+   balloon; it bursts every balloon that starts at or before that point. O(n log n).
 2. Rooms — brute force checks every time point for the maximum overlap, O(n * range). Sweep:
    sort starts and ends separately and walk both, or keep a min-heap of end times.
-   O(n log n).
-3. Boats — brute force tries all pairings. Greedy two pointers: pair the heaviest with the
-   lightest if they fit, otherwise the heaviest goes alone. O(n log n).
+   O(n log n). (Taught in Chapter 15, section 15.8; repeated here as sweep practice.)
+3. Boats — brute force tries every pairing recursively (first person alone or with each
+   partner that fits), memoised on the remaining multiset: exponential. Greedy two
+   pointers: pair the heaviest with the lightest if they fit, otherwise the heaviest goes
+   alone. O(n log n). Exchange: if the heaviest rides with someone in an optimal plan,
+   swapping that partner for the lightest still fits.
 
 Hints
 -----
@@ -50,6 +54,17 @@ Follow-ups
 from __future__ import annotations
 
 import heapq
+from functools import lru_cache
+from itertools import combinations
+
+
+def min_arrows_brute(balloons: list[list[int]]) -> int:
+    xs = sorted({x2 for _, x2 in balloons})
+    for k in range(len(xs) + 1):
+        for shots in combinations(xs, k):
+            if all(any(x1 <= x <= x2 for x in shots) for x1, x2 in balloons):
+                return k
+    return 0                          # unreachable: shooting every right end always works
 
 
 def min_arrows(balloons: list[list[int]]) -> int:
@@ -80,6 +95,21 @@ def min_rooms(meetings: list[tuple[int, int]]) -> int:
     return len(ends)
 
 
+def min_boats_brute(weights: list[int], limit: int) -> int:
+    @lru_cache(maxsize=None)
+    def best(rest: tuple[int, ...]) -> int:
+        if not rest:
+            return 0
+        first, others = rest[0], rest[1:]
+        options = [best(others)]                         # first person rides alone
+        for i, w in enumerate(others):
+            if first + w <= limit:
+                options.append(best(others[:i] + others[i + 1:]))
+        return 1 + min(options)
+
+    return best(tuple(sorted(weights)))
+
+
 def min_boats(weights: list[int], limit: int) -> int:
     w = sorted(weights)
     i, j = 0, len(w) - 1
@@ -94,7 +124,7 @@ def min_boats(weights: list[int], limit: int) -> int:
 
 def main() -> None:
     balloons = [[10, 16], [2, 8], [1, 6], [7, 12]]
-    print("balloons", balloons, "-> arrows", min_arrows(balloons))
+    print("balloons", balloons, "-> arrows", min_arrows(balloons), "(brute", str(min_arrows_brute(balloons)) + ")")
     print("touching [[1,2],[2,3]] -> arrows", min_arrows([[1, 2], [2, 3]]), "(closed intervals share x=2)")
     print("empty -> arrows", min_arrows([]))
     print()
@@ -102,7 +132,7 @@ def main() -> None:
         print(f"meetings {m} -> rooms {min_rooms(m)} (brute {min_rooms_brute(m)})")
     print()
     for w, lim in (([3, 2, 2, 1], 3), ([1, 2], 3), ([3, 5, 3, 4], 5), ([5, 1, 4, 2], 6)):
-        print(f"weights {w} limit {lim} -> boats {min_boats(w, lim)}")
+        print(f"weights {w} limit {lim} -> boats {min_boats(w, lim)} (brute {min_boats_brute(w, lim)})")
 
 
 if __name__ == "__main__":

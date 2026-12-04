@@ -21,7 +21,8 @@ Examples
 Constraints
 -----------
 - m, n up to a few thousand, d up to a few hundred. Distances must be non-negative and the
-  diagonal of D(A, A) must be exactly 0.
+  diagonal of ``self_distances(A)`` must be exactly 0. m or n may be 0 (empty result);
+  ``nearest_neighbor`` needs n >= 1 (ValueError otherwise). Ties go to the lower index.
 
 Hints
 -----
@@ -31,10 +32,13 @@ Hints
 
 Approach ladder
 ---------------
-1. Brute force — double Python loop: O(mnd) time, slow constant.
-2. Improved   — 3-D broadcasting: O(mnd) time in C but O(mnd) *memory* for the temporary.
-3. Optimal    — Gram trick: one BLAS matmul O(mnd) time, O(mn) memory; clip negatives, fix the
-   diagonal for self-distances. Why move up: the broadcast temp blows memory at (5000, 5000, 512).
+1. Brute force — double Python loop: O(mnd) time, O(mn) memory; m*n interpreted iterations.
+2. Improved   — 3-D broadcasting ``A[:, None, :] - B[None, :, :]``: O(mnd) time in C but an
+   O(mnd) temporary. Why move up from 1: no Python per pair. Exact for self-distances.
+3. Optimal    — Gram trick ||a||^2 + ||b||^2 - 2 a.b: O(mnd) time in one BLAS matmul (cache
+   blocked, multithreaded), O(mn) memory. Clip negatives from cancellation, zero the diagonal
+   for self-distances. Why move up from 2: the temporary is m*n*d*8 bytes, 102.4 GB at
+   (5000, 5000, 512) float64, while the result is 200 MB.
 
 Follow-ups
 ----------
@@ -55,7 +59,9 @@ def pairwise_loop(A: np.ndarray, B: np.ndarray) -> np.ndarray:
 
 
 def pairwise_broadcast(A: np.ndarray, B: np.ndarray) -> np.ndarray:
-    diff = A[:, None, :] - B[None, :, :]       # (m, n, d)
+    A = np.asarray(A, dtype=float)
+    B = np.asarray(B, dtype=float)
+    diff = A[:, None, :] - B[None, :, :]       # (m, 1, d) - (1, n, d) -> (m, n, d)
     return np.sqrt((diff ** 2).sum(axis=-1))
 
 
@@ -74,7 +80,9 @@ def self_distances(A: np.ndarray) -> np.ndarray:
 
 
 def nearest_neighbor(A: np.ndarray, B: np.ndarray) -> np.ndarray:
-    return pairwise_gram(A, B).argmin(axis=1)
+    if len(B) == 0:
+        raise ValueError("B must contain at least one point")
+    return pairwise_gram(A, B).argmin(axis=1)       # argmin returns the first minimum on ties
 
 
 def main() -> None:
@@ -90,8 +98,9 @@ def main() -> None:
     print("\n== numerical cancellation ==")
     far = rng.normal(size=(3, 2)) + 1e8      # points far from the origin
     raw = (far ** 2).sum(1)[:, None] + (far ** 2).sum(1)[None, :] - 2 * far @ far.T
-    print("raw squared self-distance diagonal has non-zero/negative values:",
-          bool(np.any(np.diag(raw) != 0)))
+    print("raw squared self-distance diagonal is not all zero:", bool(np.any(np.diag(raw) != 0)))
+    print("gram vs broadcast far from origin agree:",
+          np.allclose(pairwise_gram(far, far), pairwise_broadcast(far, far)))
     centred = far - far.mean(axis=0)
     print("after centring, gram == broadcast:",
           np.allclose(pairwise_gram(centred, centred), pairwise_broadcast(far, far)))

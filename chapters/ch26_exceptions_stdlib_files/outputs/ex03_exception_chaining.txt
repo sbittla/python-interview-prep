@@ -13,7 +13,10 @@ input: {"host": "db", "port": "80"}
   __cause__ set: False, suppress_context: True
 input: {"host": "db", "port": 70000}
   ConfigError: port must be an int in 1..65535
-  __cause__ set: False, suppress_context: True
+  __cause__ set: False, suppress_context: False
+input: [1, 2]
+  ConfigError: config must be a JSON object, got list
+  __cause__ set: False, suppress_context: False
 
 implicit chaining:
   RuntimeError: handler failed

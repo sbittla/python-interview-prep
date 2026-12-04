@@ -1,0 +1,9 @@
+['XXXX', 'XOOX', 'XXOX', 'XOXX'] -> ['XXXX', 'XXXX', 'XXXX', 'XOXX']
+['XXXXX', 'XOXOX', 'XXXXX'] -> ['XXXXX', 'XXXXX', 'XXXXX']
+['OOO', 'OXO', 'OOO'] -> ['OOO', 'OXO', 'OOO']
+['XO', 'OX'] -> ['XO', 'OX']
+['O'] -> ['O']
+[] -> []
+serpentine 199x199: open cells kept 19602 of 19602
+brute force agrees: True
+minimal: ['XXX', 'XXX', 'XXX']

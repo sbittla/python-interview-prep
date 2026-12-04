@@ -42,6 +42,16 @@ def brute_force(nums: list[int], target: int) -> tuple[int, int] | None:
     raise NotImplementedError("TODO")
 
 
+def wrong_insert_first(nums: list[int], target: int) -> tuple[int, int] | None:
+    """Wrong-but-tempting: records x BEFORE the lookup, so x can pair with itself."""
+    seen: dict[int, int] = {}
+    for j, x in enumerate(nums):
+        seen.setdefault(x, j)
+        if target - x in seen:
+            return (seen[target - x], j)
+    return None
+
+
 def sort_two_pointers(nums: list[int], target: int) -> tuple[int, int] | None:
     """Returns some valid pair (not necessarily smallest j)."""
     raise NotImplementedError("TODO")
@@ -56,7 +66,8 @@ def main() -> None:
              ([], 0), ([-3, 4, 3, 90], 0), ([5, 1, 5, 1], 6)]
     for nums, target in cases:
         print(f"nums={nums!s:<18} target={target:<3} -> {solve(nums, target)}"
-              f"  brute={brute_force(nums, target)}")
+              f"  brute={brute_force(nums, target)}"
+              f"  insert-first(wrong)={wrong_insert_first(nums, target)}")
 
 
 if __name__ == "__main__":

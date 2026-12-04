@@ -28,3 +28,10 @@ def test_random_methods_agree(load):
     for _ in range(100):
         words = ["".join(rng.choice("abc") for _ in range(rng.randint(0, 3))) for _ in range(rng.randint(0, 8))]
         assert m.solve(words) == m.by_sorted_key(words) == m.brute_force(words)
+
+
+def test_set_key_is_wrong(load):
+    m = load("ex07_group_anagrams")
+    words = ["aab", "abb", "ab"]
+    assert m.wrong_set_key(words) == [["aab", "ab", "abb"]]         # merged: same letter set
+    assert m.solve(words) == [["aab"], ["ab"], ["abb"]]

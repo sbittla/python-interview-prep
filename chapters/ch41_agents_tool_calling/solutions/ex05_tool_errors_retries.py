@@ -36,7 +36,7 @@ Examples
 
 Constraints
 -----------
-- Deterministic: no jitter here (Chapter 42 adds full jitter); delays are recorded, not slept.
+- Deterministic: no jitter here (jitter and idempotency are §42.3); delays are recorded, not slept.
 
 Approach ladder
 ---------------
@@ -53,6 +53,7 @@ Hints
 
 Follow-ups
 ----------
+- Why 0 attempts for an unknown tool? Nothing ran; the model must pick a real tool.
 - Add a per-request *retry budget* so many tools cannot multiply retries (retry storms).
 - What if the tool is not idempotent (e.g. "send email")? Retry only with an idempotency key.
 """
@@ -91,6 +92,8 @@ class ToolOutcome:
 def execute_with_retries(fn: Callable[..., Any], args: dict, *, max_attempts: int = 3,
                          base_delay: float = 0.5, max_delay: float = 4.0,
                          sleep: Callable[[float], None] = lambda s: None) -> ToolOutcome:
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be >= 1")
     for attempt in range(1, max_attempts + 1):
         try:
             return ToolOutcome(True, fn(**args), attempts=attempt)
@@ -163,7 +166,11 @@ def run_agent(model, tools: dict[str, Callable], question: str, max_turns: int =
         move = model.complete(messages)
         if "final" in move:
             return move["final"], messages
-        outcome = execute_with_retries(tools[move["tool"]], move["args"])
+        if move["tool"] not in tools:  # an unknown tool is the model's mistake: report, not crash
+            outcome = ToolOutcome(False, None, "invalid_input",
+                                  f"unknown tool {move['tool']!r}; available: {sorted(tools)}", 0)
+        else:
+            outcome = execute_with_retries(tools[move["tool"]], move["args"])
         messages.append({"role": "assistant", "content": json.dumps(move, sort_keys=True)})
         messages.append({"role": "tool", "content": to_observation(outcome)})
     return None, messages

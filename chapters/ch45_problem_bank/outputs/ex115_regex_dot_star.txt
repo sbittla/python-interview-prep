@@ -1,0 +1,13 @@
+'aa'           ~ 'a'            -> False
+'aa'           ~ 'a*'           -> True
+'ab'           ~ '.*'           -> True
+'aab'          ~ 'c*a*b'        -> True
+'mississippi'  ~ 'mis*is*p*.'   -> False
+'mississippi'  ~ 'mis*is*ip*.'  -> True
+''             ~ 'a*b*c*'       -> True
+''             ~ ''             -> True
+'a'            ~ ''             -> False
+'a'            ~ 'a*a'          -> True
+'abc'          ~ 'a.c'          -> True
+30 a's vs (a*)x14 + 'b' -> False (brute force would explode here)
+all rungs agree on cases: True

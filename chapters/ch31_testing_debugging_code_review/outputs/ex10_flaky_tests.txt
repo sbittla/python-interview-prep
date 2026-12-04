@@ -1,0 +1,12 @@
+declared order: {'test_cache_put': 'pass', 'test_cache_starts_empty': 'fail', 'test_mean_of_samples': 'fail', 'test_deadline_in_business_hours': 'fail'}
+reversed order: {'test_deadline_in_business_hours': 'fail', 'test_mean_of_samples': 'fail', 'test_cache_starts_empty': 'pass', 'test_cache_put': 'pass'}
+order-dependent tests: ['test_cache_starts_empty']
+  polluter of test_cache_starts_empty: ['test_cache_put']
+failures in 100 seeded reruns, each test alone:
+  test_cache_put                     0/100
+  test_cache_starts_empty            0/100
+  test_mean_of_samples              38/100
+  test_deadline_in_business_hours   52/100
+after the fixes:
+  order-dependent: []
+  failures: {'test_cache_put': 0, 'test_cache_starts_empty': 0, 'test_mean_of_samples': 0, 'test_deadline_in_business_hours': 0}

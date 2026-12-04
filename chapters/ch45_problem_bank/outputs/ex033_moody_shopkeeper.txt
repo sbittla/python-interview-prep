@@ -1,0 +1,10 @@
+customers=[1, 0, 1, 2, 1, 1, 7, 5] grumpy=[0, 1, 0, 1, 0, 1, 0, 1] calm=3 -> happy=16, start minute=5
+customers=[1] grumpy=[0] calm=1 -> happy=1, start minute=0
+customers=[4, 10, 10] grumpy=[1, 1, 0] calm=2 -> happy=24, start minute=0
+customers=[3, 5, 2] grumpy=[1, 1, 1] calm=0 -> happy=0, start minute=0
+customers=[3, 5, 2] grumpy=[1, 0, 1] calm=9 -> happy=10, start minute=0
+customers=[2, 2, 2, 2] grumpy=[0, 0, 0, 0] calm=2 -> happy=8, start minute=0
+customers=[5, 1, 1, 5] grumpy=[1, 0, 0, 1] calm=1 -> happy=7, start minute=0
+brute force agrees: True
+prefix gains agree: True
+minimal version: (19, 5)

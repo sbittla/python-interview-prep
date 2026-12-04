@@ -1,0 +1,16 @@
+8 findings in SNIPPET:
+  [blocking] line 1 (correctness): the default is created once and shared by every call. Suggestion: default to None and create the object inside the function.
+  [blocking] line 2 (safety): the file is not closed if an exception occurs. Suggestion: use 'with open(...) as f:'.
+  [should-fix] line 6 (complexity): 'in seen' scans a list: O(n) per check inside a loop. Suggestion: make seen a set (O(1) average membership).
+  [blocking] line 9 (safety): eval() runs arbitrary code. Suggestion: parse the data instead (int(), float(), json.loads, ast.literal_eval).
+  [blocking] line 13 (safety): SQL built from strings allows injection. Suggestion: use placeholders: execute('... WHERE id = ?', (value,)).
+  [should-fix] line 17 (complexity): list.pop(0) shifts every element: O(n) per call. Suggestion: use collections.deque and popleft().
+  [nit] line 18 (readability): == None can be fooled by __eq__. Suggestion: use 'is None' / 'is not None'.
+  [blocking] line 22 (correctness): bare except also catches KeyboardInterrupt and hides bugs. Suggestion: catch the specific exception you expect.
+by category: {'complexity': 2, 'correctness': 2, 'readability': 1, 'safety': 3}
+strings and comments are not code: []
+
+'This is obviously wrong, you forgot the empty case.'
+  -> ['judgemental wording: obviously, wrong, you forgot', 'no severity label', 'no suggestion or question']
+'[blocking] line 6: `in seen` is O(n), so the loop is O(n^2) on big files. Could seen be a set?'
+  -> constructive

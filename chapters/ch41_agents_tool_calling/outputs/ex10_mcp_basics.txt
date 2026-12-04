@@ -1,0 +1,21 @@
+== before initialize
+   {"error": {"code": -32600, "message": "server not initialized"}, "id": 0, "jsonrpc": "2.0"}
+== initialize: {'capabilities': {'tools': {}}, 'protocolVersion': '2025-06-18', 'serverInfo': {'name': 'notes-server', 'version': '0.1'}}
+== tools/list
+   list_notes: List note titles. inputSchema={"additionalProperties": false, "properties": {}, "required": [], "type": "object"}
+   read_note: Read a note by title. inputSchema={"additionalProperties": false, "properties": {"title": {"description": "Exact note title.", "type": "string"}}, "required": ["title"], "type": "object"}
+== tools/call
+   list_notes({}) -> (ok, text)=(True, '["standup"]')
+   read_note({'title': 'standup'}) -> (ok, text)=(True, '"Ship the retry fix; review MCP PR."')
+   read_note({'title': 'lunch'}) -> (ok, text)=(False, 'KeyError: "no note \'lunch\'"')
+   read_note({'name': 'standup'}) -> (ok, text)=(False, "read_note: missing required argument(s) ['title']")
+   delete_note -> MCPError -32602: unknown tool 'delete_note'; available: ['list_notes', 'read_note']
+== protocol errors
+   {not json                                            -> {"error": {"code": -32700, "message": "parse error"}, "id": null, "jsonrpc": "2.0"}
+   {"id": 9, "method": "tools/list"}                    -> {"error": {"code": -32600, "message": "invalid request"}, "id": 9, "jsonrpc": "2.0"}
+   {"jsonrpc": "2.0", "id": 10, "method": "resources/li -> {"error": {"code": -32601, "message": "method not found: resources/list"}, "id": 10, "jsonrpc": "2.0"}
+   {"jsonrpc": "2.0", "method": "notifications/unknown" -> None
+== first three wire lines
+   -> {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabiliti
+   <- {"id": 1, "jsonrpc": "2.0", "result": {"capabilities": {"tools": {}}, "protocolVersion": "2025-06-18", "ser
+   -> {"jsonrpc": "2.0", "method": "notifications/initialized"}

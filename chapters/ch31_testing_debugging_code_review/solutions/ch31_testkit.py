@@ -7,6 +7,7 @@ switched off, records each test outcome with a tiny plugin, and returns determin
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -34,11 +35,16 @@ class _Recorder:
 
 def run_embedded_tests(path: str | Path, *extra_args: str) -> list[tuple[str, str]]:
     recorder = _Recorder()
-    pytest.main(
-        [str(path), "-o", "addopts=", "--import-mode=importlib", "-p", "no:terminal",
-         "-p", "no:cacheprovider", *extra_args],
-        plugins=[recorder],
-    )
+    saved = os.environ.pop("PYTEST_ADDOPTS", None)  # a user's global options must not leak in
+    try:
+        pytest.main(
+            [str(path), "-o", "addopts=", "--import-mode=importlib", "-p", "no:terminal",
+             "-p", "no:cacheprovider", *extra_args],
+            plugins=[recorder],
+        )
+    finally:
+        if saved is not None:
+            os.environ["PYTEST_ADDOPTS"] = saved
     return recorder.results
 
 
@@ -51,3 +57,5 @@ def print_results(results: list[tuple[str, str]], title: str = "Embedded test su
         print(f"  {LABELS.get(outcome, 'ERROR')}  {name}")
     passed = sum(outcome == "passed" for _, outcome in results)
     print(f"  {passed}/{len(results)} passed")
+    if not results or passed < len(results):        # make run_all.py report the failure
+        raise SystemExit("embedded test suite did not fully pass")

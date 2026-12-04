@@ -1,0 +1,12 @@
+SSE, 'é' split across chunks: [] ['{"d": "café"}']
+per-chunk text decode: 'caf' 'é!'
+naive chunk.decode(): UnicodeDecodeError
+
+naive brace count closes early at: 30 of 81
+objects per chunk: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]
+rung 2 rescans 543 chars for a 81-char reply; same objects: True
+
+53 network chunks, 0.2 s apart -> stream ends at t=10.6
+  t=6.2 {'name': 'café', 'note': 'a } and a " inside'}
+  t=9.8 {'name': 'tea', 'tags': ['x']}
+truncated stream: stream ended inside an object

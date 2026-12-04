@@ -32,6 +32,8 @@ Approach ladder
 2. Improved   — sign the bytes with ``hmac`` so only your own services' pickles are accepted.
 3. Optimal    — use a data-only format (JSON, MessagePack, protobuf) at trust boundaries; keep pickle
    for same-process/same-trust caching (and multiprocessing, which uses it internally).
+All rungs are O(size of the data); the ladder is about trust, not speed. Note that the
+``RestrictedUnpickler`` below is defence in depth for rung 1, not a replacement for rung 3.
 
 Hints
 -----
@@ -91,7 +93,9 @@ SAFE_BUILTINS = {"list", "dict", "set", "frozenset", "tuple", "str", "int", "flo
 
 class RestrictedUnpickler(pickle.Unpickler):
     def find_class(self, module: str, name: str):
-        if module == "builtins" and name in SAFE_BUILTINS:
+        # Protocols 0-2 write the Python 2 name "__builtin__"; overriding find_class skips the
+        # default fix_imports mapping, so accept both spellings.
+        if module in ("builtins", "__builtin__") and name in SAFE_BUILTINS:
             return getattr(builtins, name)
         raise pickle.UnpicklingError(f"global '{module}.{name}' is forbidden")
 
@@ -117,8 +121,8 @@ def main() -> None:
         print(f"{copy!r:<28} equal: {copy == obj}  same object: {copy is obj}")
     try:
         pickle.dumps(lambda x: x)
-    except (pickle.PicklingError, AttributeError) as exc:
-        print("lambda cannot be pickled:", type(exc).__name__)
+    except (pickle.PicklingError, AttributeError):
+        print("lambda cannot be pickled: functions are stored by name")  # error type varies by version
 
     print("\n== loading a pickle can run code ==")
     for line in unsafe_load_runs_code():

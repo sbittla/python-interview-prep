@@ -23,8 +23,8 @@ Constraints
 Approach ladder
 ---------------
 1. Buggy  — mutable class attribute: `self.items.append(...)` finds `items` on
-   the class (attribute lookup falls back from instance to class) and mutates it.
-2. Fixed  — create per-instance state in `__init__`: `self.items = []`.
+   the class (attribute lookup falls back from instance to class) and mutates it. O(1) per add, but state leaks across carts.
+2. Fixed  — create per-instance state in `__init__`: `self.items = []`. O(1) per add, O(items) per cart.
 3. Alternative — `@dataclass` with `field(default_factory=list)` (a bare `= []`
    default is rejected by dataclasses with a ValueError, precisely to stop this bug).
 

@@ -2,7 +2,7 @@
 {'a': [1, 2], 'b': (3, 4)}   equal: True  same object: False
 Point(x=1, y=2)              equal: True  same object: False
 {1, 2, 3}                    equal: True  same object: False
-lambda cannot be pickled: AttributeError
+lambda cannot be pickled: functions are stored by name
 
 == loading a pickle can run code ==
    payload ran

@@ -1,0 +1,8 @@
+breaker=False doomed backend calls=8  ok ok 503 503 503 503 503 503 503 503 ok ok ok ok
+breaker=True  doomed backend calls=4  ok ok 503 503 503 fast fast fast 503 fast fast fast ok ok
+transitions: [(4.5, 'closed', 'open'), (8.0, 'open', 'half_open'), (8.5, 'half_open', 'open'), (12.0, 'open', 'half_open'), (12.5, 'half_open', 'closed')]
+
+cooldown boundary: t=4.999999 -> open, t=5.0 -> half_open
+second caller while probing: half-open: probe already in flight
+probe failed -> open opened_at = 5.0
+400 through breaker -> closed

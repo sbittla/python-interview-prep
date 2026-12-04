@@ -1,5 +1,5 @@
 """
-Exercise 16 — A Leaderboard That Crashes on None        [Tier: ★ Core]
+Exercise 16 — A Leaderboard That Crashes on None        [Tier: ◆ Extended]
 Chapter 07 · Pattern: find-and-fix (sorting) · Target time: 8 min
 
 Problem
@@ -8,8 +8,9 @@ Problem
 `score` may be `None` (did not finish). Return the names ordered by score
 DESCENDING, ties by name ASCENDING, and all `None` scores LAST (themselves in
 name order). The buggy version sorts by `r["score"]` with `reverse=True`:
-comparing `None` with an int raises TypeError — and `reverse=True` would also
-reverse the name tie-break.
+comparing `None` with an int raises TypeError — and even without `None`, tied
+scores keep their input order (a reverse sort is still stable) instead of being
+sorted by name.
 
 Examples
 --------
@@ -23,13 +24,14 @@ Constraints
 
 Approach ladder
 ---------------
-1. Buggy  — key returns None for some records; Python 3 refuses to order None vs int.
+1. Buggy  — key returns None for some records; Python 3 refuses to order None vs int. TypeError.
 2. Fixed  — a tuple key `(score is None, -(score or 0), name)`: False sorts before
    True, so real scores come first; negate the number for descending while
    keeping names ascending. O(n log n).
 3. Alternative — two stable sorts (by name, then by score with reverse=True),
    relying on Timsort stability; or `functools.cmp_to_key` for comparisons that
-   cannot be expressed as a key (rare).
+   cannot be expressed as a key (rare). Both O(n log n); the comparator
+   is called O(n log n) times instead of the key's n calls, so it is slowest.
 
 Follow-ups
 ----------

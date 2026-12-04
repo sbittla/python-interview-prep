@@ -32,6 +32,15 @@ Approach ladder
    [mid..hi] is sorted. Check whether target lies inside the sorted half's
    range; if yes go there, else go to the other half. O(log n), O(1).
 
+Wrong-but-tempting
+------------------
+- find_min comparing nums[mid] with nums[lo] instead of nums[hi]: on an
+  unrotated list [1, 2, 3, 4, 5] it walks right and returns 4 (see
+  wrong_min_vs_lo). nums[hi] always belongs to the right-hand run, nums[lo] may not.
+- `nums[lo] < nums[mid]` (strict) as the "left half is sorted" test: when
+  lo == mid the one-element left half IS sorted, but the strict test sends the
+  search to the wrong side; [3, 1] searching for 1 returns -1 (see wrong_strict_sorted_test).
+
 Follow-ups
 ----------
 - Duplicates: when nums[lo] == nums[mid] == nums[hi] we cannot tell which half
@@ -95,6 +104,38 @@ def solve(nums: list[int], target: int) -> int:
     return -1
 
 
+def wrong_min_vs_lo(nums: list[int]) -> int:
+    """Wrong-but-tempting: compares mid with lo, so an unrotated list fails."""
+    lo, hi = 0, len(nums) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] > nums[lo]:          # bug: nums[lo] may be in the left run
+            lo = mid + 1
+        else:
+            hi = mid
+    return nums[lo]
+
+
+def wrong_strict_sorted_test(nums: list[int], target: int) -> int:
+    """Wrong-but-tempting: '<' instead of '<=' in the sorted-half test."""
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        if nums[lo] < nums[mid]:          # bug: misses the lo == mid case
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:
+            if nums[mid] < target <= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+
+
 def search_with_duplicates(nums: list[int], target: int) -> bool:
     lo, hi = 0, len(nums) - 1
     while lo <= hi:
@@ -121,7 +162,8 @@ def main() -> None:
     base = [0, 1, 2, 4, 5, 6, 7]
     for k in (0, 3, 6):
         nums = base[k:] + base[:k]
-        print(f"rotated by {k}: {nums} min={find_min(nums)} rotations={find_min_index(nums)}")
+        print(f"rotated left by {k}: {nums} min={find_min(nums)} "
+              f"min index (right-rotations)={find_min_index(nums)}")
     nums = [4, 5, 6, 7, 0, 1, 2]
     for t in (0, 4, 2, 7, 3, 8):
         print(f"target={t}: one-pass={solve(nums, t)} two-pass={two_pass(nums, t)} "
@@ -129,6 +171,9 @@ def main() -> None:
     print("single [1] find 1 / 0:", solve([1], 1), solve([1], 0))
     print("two elements [3,1] find 1:", solve([3, 1], 1))
     print("empty:", solve([], 5))
+    print("wrong_min_vs_lo([1, 2, 3, 4, 5]):", wrong_min_vs_lo([1, 2, 3, 4, 5]), "(should be 1)")
+    print("wrong_strict_sorted_test([3, 1], 1):", wrong_strict_sorted_test([3, 1], 1),
+          "(should be 1)")
     print("duplicates [2,5,6,0,0,1,2] has 0:", search_with_duplicates([2, 5, 6, 0, 0, 1, 2], 0))
     print("duplicates [2,5,6,0,0,1,2] has 3:", search_with_duplicates([2, 5, 6, 0, 0, 1, 2], 3))
     print("duplicates [1,1,1,1,0,1] has 0:", search_with_duplicates([1, 1, 1, 1, 0, 1], 0))

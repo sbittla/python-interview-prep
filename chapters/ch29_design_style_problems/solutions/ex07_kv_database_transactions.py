@@ -31,13 +31,15 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — BEGIN pushes a full copy of the dict; ROLLBACK pops it. O(n) per BEGIN
-   and O(n) memory per level. COUNT scans all values: O(n).
-2. Improved   — keep a `value -> count` dict alongside the data so COUNT is O(1).
-3. Optimal    — an *undo log* per transaction: before the first write to a key inside a
-   transaction, remember its old value (or a MISSING sentinel). ROLLBACK replays the log;
-   COMMIT merges the log into the parent's (parent's older entry wins). Cost is
-   proportional to the number of keys changed, not the size of the database.
+1. Copy-on-BEGIN — BEGIN pushes a full copy of the dict; ROLLBACK restores it; COUNT
+   scans all values. O(n) BEGIN and COUNT, O(n) extra memory per open level.
+   Why move up: a 10**6-key database with 10**3 nested BEGINs copies 10**9 entries.
+2. Undo log + value-count index — before the first write to a key inside a
+   transaction, remember its old value (or a MISSING sentinel) in that transaction's
+   log; keep `value -> count` up to date on every write. SET/GET/DELETE/COUNT/BEGIN are
+   O(1); ROLLBACK replays the log, O(keys changed in that transaction); COMMIT merges the
+   log into the parent's (the parent's older entry wins), O(keys changed). Memory is
+   proportional to changes, not to the database size.
 
 Hints
 -----
@@ -94,7 +96,7 @@ class SnapshotDB:
 
 
 class Database:
-    """Rung 3: undo logs. All operations O(1) except ROLLBACK/COMMIT = O(keys touched)."""
+    """Rung 2: undo logs. All operations O(1) except ROLLBACK/COMMIT = O(keys touched)."""
 
     def __init__(self) -> None:
         self.data: dict[str, str] = {}
@@ -151,6 +153,7 @@ class Database:
         return True
 
 
+# provided
 class Stop(Exception):
     """Raised by `execute` on END."""
 
@@ -183,6 +186,7 @@ def execute(db, line: str) -> str | None:
     return None
 
 
+# provided
 def run(commands: list[str], db_factory=Database) -> list[str]:
     db = db_factory()
     out: list[str] = []

@@ -20,7 +20,8 @@ with ``#``, blank lines and corrupted lines. Build a pipeline of small generator
 and two consumers:
 
 - ``count_by(records, key)``   -> dict key-value -> count, sorted by count desc then key
-- ``p_latency(records, pct)``  -> the nearest-rank percentile of ``ms``
+- ``p_latency(records, pct)``  -> the nearest-rank percentile of ``ms`` (0 < pct <= 100;
+                                  ValueError for a bad pct or no records)
 
 Examples
 --------
@@ -36,7 +37,8 @@ Constraints
 Hints
 -----
 - A generator holding a ``with open(...)`` block closes the file when it is exhausted or closed.
-- Validate with ``str.split()`` → 6 fields, and ``str.isdigit()`` on the numeric fields.
+- Validate with ``str.split()`` → 6 fields, and ``str.isdecimal()`` on the numeric fields
+  (not ``isdigit()``: ``"²".isdigit()`` is True but ``int("²")`` raises ValueError).
 - Nearest-rank percentile: sort, then index ``ceil(pct/100 * n) - 1``.
 
 Approach ladder
@@ -72,7 +74,7 @@ def parse_records(lines: Iterable[str]) -> Iterator[dict]:
         if not line or line.startswith("#"):
             continue
         parts = line.split()
-        if len(parts) != 6 or not (parts[4].isdigit() and parts[5].isdigit()):
+        if len(parts) != 6 or not (parts[4].isdecimal() and parts[5].isdecimal()):
             continue
         rec = dict(zip(FIELDS, parts))
         rec["status"] = int(rec["status"])
@@ -95,6 +97,8 @@ def count_by(records: Iterable[dict], key: str) -> dict:
 
 
 def p_latency(records: Iterable[dict], pct: float) -> int:
+    if not 0 < pct <= 100:
+        raise ValueError("pct must be in (0, 100]")
     values = sorted(r["ms"] for r in records)
     if not values:
         raise ValueError("no records")
@@ -119,7 +123,8 @@ def main() -> None:
         print(f"p{pct} latency ms:", p_latency(parse_records(read_lines(LOG)), pct))
 
     # Each stage works on plain lists too -- this is what makes it testable.
-    sample = ["", "# c", "2024-01-01T00:00:00 INFO GET /x 200 5", "bad line"]
+    sample = ["", "# c", "2024-01-01T00:00:00 INFO GET /x 200 5", "bad line",
+              "2024-01-01T00:00:01 INFO GET /y 200 ²"]  # superscript two: isdigit() trap
     print("parsed sample:", list(parse_records(sample)))
 
 

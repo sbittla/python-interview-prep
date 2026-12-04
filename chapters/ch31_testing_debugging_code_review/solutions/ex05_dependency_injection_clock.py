@@ -40,6 +40,9 @@ Follow-ups
 ----------
 - Why ``time.monotonic`` and not ``time.time``? Wall-clock time can jump (NTP, DST).
 - Thread safety: wrap ``allow`` in a ``threading.Lock`` if called from several threads.
+- Float drift: ``t += 0.1`` ten times gives 0.9999999999999999, so a bare ``>= 1`` denies a
+  request that is exactly on time (the 0.4 s demo below hits the same edge at t=2.0). Compare with a small epsilon, or count time in integer
+  nanoseconds (``time.monotonic_ns``).
 """
 from __future__ import annotations
 
@@ -48,6 +51,9 @@ import time
 from collections.abc import Callable
 
 import pytest
+
+
+EPS = 1e-9  # tolerance for accumulated floating-point error in token counts
 
 
 class FakeClock:
@@ -81,8 +87,8 @@ class RateLimiter:
 
     def allow(self) -> bool:
         self._refill()
-        if self._tokens >= 1:
-            self._tokens -= 1
+        if self._tokens >= 1 - EPS:                  # float drift: 10 x 0.1 s is 0.999...
+            self._tokens = max(0.0, self._tokens - 1)
             return True
         return False
 
@@ -128,6 +134,17 @@ def test_never_exceeds_capacity(clock):
     assert [rl.allow() for _ in range(3)] == [True, True, False]
 
 
+def test_exact_refill_after_fractional_steps():
+    clock = FakeClock()
+    rl = RateLimiter(1, 1.0, clock)
+    assert rl.allow() is True
+    for _ in range(9):
+        clock.advance(0.1)
+        assert rl.allow() is False
+    clock.advance(0.1)                 # 10 x 0.1 s: the float clock reads 0.9999999999999999
+    assert rl.allow() is True          # one second later: must be allowed
+
+
 @pytest.mark.parametrize("capacity, refill", [(0, 1.0), (1, 0.0), (1, -2.0)])
 def test_rejects_bad_config(capacity, refill):
     with pytest.raises(ValueError):
@@ -141,11 +158,12 @@ def test_backoff_is_reproducible_and_bounded():
     assert all(0 <= d <= min(4.0, 0.5 * 2 ** k) for k, d in enumerate(a))
 
 
-def test_patching_is_the_fallback(monkeypatch):
+def test_patch_misses_bound_default(monkeypatch):
     fake = FakeClock(50.0)
     monkeypatch.setattr(time, "monotonic", fake)    # undone automatically after the test
-    rl = RateLimiter(1, 1.0, clock=time.monotonic)  # default arg was bound at import time!
+    rl = RateLimiter(1, 1.0)                        # default arg was bound at import time!
     assert rl._clock is not fake                    # ...so the patch did NOT reach it
+    assert RateLimiter(1, 1.0, clock=time.monotonic)._clock is fake  # a fresh lookup does
 
 
 def main() -> None:

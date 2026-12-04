@@ -1,0 +1,14 @@
+== parse_turn
+   ModelOutputError: duplicate call ids: ['a', 'a']
+   ModelOutputError: tool_calls.calls must be a non-empty list
+   ModelOutputError: tool_call.name must be a non-empty string
+== one turn, three parallel calls (one fails)
+   tool c1: {"ok": true, "result": {"city": "Oslo", "temp_c": 4}}
+   tool c2: {"error": "tool raised LookupError: no station for 'Atlantis'", "ok": false}
+   tool c3: {"ok": true, "result": {"city": "Cairo", "temp_c": 31}}
+   stop=final answer='Cairo is warmest (31 C); 1 lookup(s) failed.'
+   model_calls=2 tool_calls=3 tokens=151
+== budgets
+   greedy             stop=budget:tool_calls  model_calls=3 tool_calls=8 tokens=396
+   chatty             stop=budget:tokens      model_calls=2 tool_calls=0 tokens=432
+   chatty, many calls stop=budget:model_calls model_calls=2 tool_calls=0 tokens=432

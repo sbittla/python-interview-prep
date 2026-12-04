@@ -27,6 +27,14 @@ These ARE the brute-force rung of sorting. Know their properties:
   Timsort extends short runs with BINARY insertion sort, and the number of shifts
   equals the number of inversions (Exercise 06).
 
+Wrong-but-tempting
+------------------
+- Bubble or insertion sort with `>=` instead of `>`: still sorted, but equal
+  keys are swapped past each other, so the sort is no longer stable.
+- Bubble sort without the `swapped` flag: correct, but loses the O(n) best case.
+- Calling selection sort "stable" because it does few swaps: the long jump
+  of each swap can move an item past an equal one (see the Card demo).
+
 Follow-ups
 ----------
 - Which would you use for 10 elements? Insertion sort (low overhead).

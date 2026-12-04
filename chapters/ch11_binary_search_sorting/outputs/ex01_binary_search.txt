@@ -7,6 +7,10 @@ target= 100: brute/recursive/closed/half-open/exponential = (-1, -1, -1, -1, -1)
 target= -10: brute/recursive/closed/half-open/exponential = (-1, -1, -1, -1, -1)
 empty list: -1 -1
 single element hit/miss: 0 -1
+wrong_closed_lt on [5], 5: -1 (should be 0)
+all duplicates [2,2,2,2] find 2 -> some index: 1
+Python mid of 2.0e9 and 2.1e9: 2050000000
+C int32 naive / safe mid: (-97483648, 2050000000)
 
 Trace for target 9:
   lo=0 hi=7 mid=3 nums[mid]=7 -> lo=mid+1

@@ -1,0 +1,10 @@
+k=1 nums=[1] -> 1
+k=4 nums=[1, 2] -> -1
+k=3 nums=[2, -1, 2] -> 3
+k=167 nums=[84, -37, 32, 40, 95] -> 3
+k=1 nums=[-1, -2] -> -1
+k=1 nums=[] -> -1
+k=6 nums=[1, -5, 3, 3] -> 2
+plain window on [84, -37, 32, 40, 95], k=167: 5 (correct: 3)
+brute force agrees: True
+minimal version: 2

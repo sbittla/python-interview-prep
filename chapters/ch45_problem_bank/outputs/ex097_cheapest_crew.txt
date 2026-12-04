@@ -1,0 +1,9 @@
+quality=[10, 20, 5] wage=[70, 50, 30] k=2 -> 105.00000
+quality=[3, 1, 10, 10, 1] wage=[4, 8, 2, 2, 7] k=3 -> 30.66667
+quality=[4] wage=[8] k=1 -> 8.00000
+quality=[1, 2, 3] wage=[3, 2, 1] k=3 -> 18.00000
+quality=[5, 5, 5] wage=[10, 20, 30] k=1 -> 10.00000
+10000 workers, k=500 -> 34275.18857
+brute force agrees: True
+captain scan agrees: True
+minimal: 30.66667

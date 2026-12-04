@@ -6,12 +6,14 @@ piles [3, 6, 7, 11] h 8
   k=5: hours= 8 feasible=True
   k=6: hours= 6 feasible=True
   k=7: hours= 5 feasible=True
-min rate (binary search): 4  brute: 4
+min rate (binary search): 4  brute: 4  scan from ceil(sum/h): 4
 min rate [30,11,23,4,20], h=5: 30
 min rate [30,11,23,4,20], h=6: 23
+wrong floor-hours rate: 3 (too small)
 one huge pile [10**9], h=2: 500000000
 min capacity, 5 days: 15
 min capacity, 1 day: 55
 min capacity, 10 days: 10
 max min distance [1,2,3,4,7], m=3: 3
+max min distance [5,5,5], m=2: 0
 first_true on x*x >= 50 in [0, 50]: 8

@@ -26,10 +26,10 @@ Constraints
 
 Approach ladder
 ---------------
-1. Buggy  — min-heap used as max-heap; payload compared on ties.
+1. Buggy  — min-heap used as max-heap; payload compared on ties. O(n log n), wrong order / TypeError.
 2. Fixed  — push `-x` and negate on the way out (or `heapq.nlargest`); push
    `(priority, seq, payload)` where `seq` is a unique, increasing counter, so the
-   comparison never reaches the payload and ties come out FIFO.
+   comparison never reaches the payload and ties come out FIFO. O(n log n) for n jobs.
 3. Better top-k — keep a size-k MIN-heap of the largest seen: O(n log k) time,
    O(k) space (this is what `heapq.nlargest` does).
 

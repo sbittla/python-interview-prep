@@ -27,23 +27,39 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — θ = inv(XbᵀXb) Xbᵀy. O(nd² + d³), numerically fragile when XbᵀXb is
-   ill-conditioned (inverse squares the condition number's damage).
-2. Improved   — np.linalg.solve on the normal equations: same complexity, no explicit inverse.
-   (np.linalg.lstsq / QR is the most stable choice and handles rank deficiency.)
-3. Iterative  — gradient descent: O(nd) per epoch, O(d) memory beyond the data. This is what you
-   use when d is huge or the data streams in mini-batches, and it generalises to every model
-   in this chapter that has no closed form.
+1. Brute force — θ = inv(XbᵀXb) Xbᵀy. Training O(nd² + d³) time, O(d²) extra space. Forming
+   XbᵀXb already squares the condition number; the explicit inverse adds a second d×d product
+   and more rounding error for no benefit.
+2. Improved   — np.linalg.solve on the same normal equations: same O(nd² + d³), one LU
+   factorisation, no inverse. Why move up: cheaper and more accurate. It still forms XbᵀXb
+   (condition number κ(X)²). When XbᵀXb is singular (duplicate column, a constant feature,
+   n < d) solve may raise LinAlgError or, depending on rounding, silently return non-unique
+   weights; check np.linalg.matrix_rank, or use np.linalg.lstsq (SVD, O(nd·min(n, d))), which
+   returns the minimum-norm solution.
+3. Iterative  — full-batch gradient descent: O(nd) per epoch, O(d) extra space, T epochs.
+   Why move up: when d is large (d³ too slow) or data arrives in mini-batches, and because
+   every model in this chapter without a closed form is trained this way.
+Inference: O(d) per example for every rung.
 
 Hints
 -----
 - MSE L = (1/n)·Σ (ŷᵢ − yᵢ)²; ∂L/∂w = (2/n)·Xᵀ(ŷ − y); ∂L/∂b = (2/n)·Σ(ŷ − y).
 - Standardise features before gradient descent or you will need a tiny learning rate.
+- GD on MSE converges only if lr < 2 / λ_max, λ_max the largest eigenvalue of the Hessian
+  (2/n)·XbᵀXb; past that the loss grows every epoch (main shows lr=1.5).
 - R² = 1 − SS_res / SS_tot.
+
+Wrong-but-tempting
+------------------
+- Forgetting the bias column (or centring): the fit is forced through the origin.
+- np.linalg.inv(X.T @ X) @ X.T @ y "because it's the formula": slower and less accurate than solve.
+- Gradient (1/n)·Xᵀ(ŷ − y) for MSE without the 2 and then "tuning the lr to fix it": fine only if
+  you know the loss is MSE/2; mismatched conventions break the gradient check.
 
 Follow-ups
 ----------
-- What happens if two columns of X are identical? (XᵀX is singular; solve fails, lstsq works.)
+- What happens if two columns of X are identical? (XᵀX is singular: solve may raise or
+  silently return arbitrary weights; lstsq returns the minimum-norm split.)
 - How would you add L2 regularisation to the closed form? (Add λI to XᵀX, not on the bias.)
 """
 from __future__ import annotations
@@ -129,13 +145,10 @@ def main() -> None:
     y_hat = predict(X, w_ne, b_ne)
     print(f"train mse={mse(y, y_hat):.4f} r2={r2_score(y, y_hat):.4f}")
 
-    # Edge case: duplicated column -> singular XᵀX; solve fails, lstsq still works.
+    # Edge case: duplicated column -> singular XᵀX. solve may raise LinAlgError or silently
+    # return non-unique weights (depends on rounding), so check the rank and use lstsq.
     X_dup = np.hstack([X, X[:, :1]])
-    try:
-        fit_normal_equation(X_dup, y)
-        print("solve on duplicated column: ok")
-    except np.linalg.LinAlgError as exc:
-        print("solve on duplicated column: LinAlgError:", exc)
+    print("rank of [X_dup, 1]:", int(np.linalg.matrix_rank(_with_bias(X_dup))), "of", X_dup.shape[1] + 1)
     theta, *_ = np.linalg.lstsq(_with_bias(X_dup), y, rcond=None)
     print("lstsq minimum-norm w:", np.round(theta[:-1], 4).tolist())
 

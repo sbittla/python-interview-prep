@@ -5,7 +5,8 @@ Chapter 33 · Pattern: fancy-index assignment · Target time: 10 min
 Problem
 -------
 1. ``one_hot(labels, num_classes)``: integer labels of shape (n,) → float array (n, num_classes)
-   with a single 1 per row. Raise ``ValueError`` for labels outside [0, num_classes).
+   with a single 1 per row. Raise ``ValueError`` for labels outside [0, num_classes) and for
+   non-integer labels (``np.asarray([1.7], dtype=np.int64)`` silently truncates to 1).
 2. ``from_one_hot(Y)``: inverse — argmax per row.
 3. ``encode_categories(values)``: map arbitrary hashable category values (e.g. strings) to
    ``(codes, categories)`` where ``categories`` is the sorted unique array and
@@ -28,11 +29,13 @@ Hints
 - ``np.eye(num_classes)[labels]`` is a cute one-liner (but builds a k x k identity first).
 - ``np.unique(values, return_inverse=True)``.
 
-Approach ladder
----------------
-1. Brute force — loop setting ``Y[i, labels[i]] = 1``: O(n) Python steps.
-2. Improved   — ``np.eye(k)[labels]``: vectorised, but allocates a k x k identity (bad for big k).
-3. Optimal    — allocate zeros (n, k) once and fancy-assign: O(nk) memory for output only.
+Approach ladder (n labels, k classes)
+-------------------------------------
+1. Brute force — loop setting ``Y[i, labels[i]] = 1``: O(nk) to zero the output plus n Python steps.
+2. Improved   — ``np.eye(k)[labels]``: vectorised, O(nk) time, but builds a k x k identity first
+   (O(k^2) extra: 800 MB for k = 10**4). Why move up from 1: no Python per row.
+3. Optimal    — ``np.zeros((n, k))`` once, then fancy-assign ``Y[np.arange(n), labels] = 1``:
+   O(nk) time and memory for the output only. Why move up from 2: no k x k temporary.
 
 Follow-ups
 ----------
@@ -52,7 +55,10 @@ def one_hot_loop(labels, num_classes):
 
 
 def one_hot(labels: np.ndarray, num_classes: int) -> np.ndarray:
-    labels = np.asarray(labels, dtype=np.int64)
+    labels = np.asarray(labels)
+    if labels.size and not np.issubdtype(labels.dtype, np.integer):
+        raise ValueError(f"labels must be integers, got dtype {labels.dtype}")
+    labels = labels.astype(np.int64).reshape(-1)
     if labels.size and (labels.min() < 0 or labels.max() >= num_classes):
         raise ValueError("label out of range")
     Y = np.zeros((labels.size, num_classes))
@@ -78,6 +84,10 @@ def main() -> None:
     print("np.eye agrees :", np.array_equal(Y, np.eye(3)[labels]))
     print("round trip    :", from_one_hot(Y))
     print("empty         :", one_hot(np.array([], dtype=int), 4).shape)
+    try:
+        one_hot(np.array([1.7]), 3)
+    except ValueError as e:
+        print("float label   : ValueError:", e)
     try:
         one_hot(np.array([0, 3]), 3)
     except ValueError as e:

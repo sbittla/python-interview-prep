@@ -18,7 +18,8 @@ Learn small word vectors from ``data/corpus.txt`` without any neural network:
 5. ``nearest(word, k)``: the k most cosine-similar other words.
 
 Words used in the same contexts ("the ___ sleeps in the barn") end up close together —
-the distributional hypothesis. Word2vec/GloVe learn essentially the same factorisation.
+the distributional hypothesis. Neural word vectors exploit the same signal: skip-gram with
+negative sampling implicitly factorises a shifted PMI matrix (Levy and Goldberg, 2014).
 
 Examples
 --------
@@ -36,11 +37,22 @@ Hints
 
 Approach ladder
 ---------------
-1. Brute force — raw co-occurrence counts as vectors: dimension = |V|, dominated by "the".
-2. Improved   — PPMI reweighting removes the frequency bias.
-3. Optimal    — truncated SVD compresses to k dims, merging correlated contexts so that
-   words that never co-occur directly but share neighbours become similar. O(|V|^3) for
-   dense SVD — fine for |V| ~ 100; use randomized/sparse SVD at scale.
+1. Brute force — raw co-occurrence rows as vectors: dimension |V|, and frequent words
+   ("the", "a") dominate every row.
+2. Improved   — PPMI reweighting: a context counts only as much as it co-occurs *more than
+   chance*. On this corpus it lifts same-category precision@4 from 0.800 to 0.925.
+3. Compressed — truncated SVD to k dims: O(|V|^3) dense SVD (fine for |V| ~ 100; use
+   randomized/sparse SVD at scale), vectors of size k instead of |V|. It can also make
+   words similar that share neighbours without co-occurring. On a corpus this small it
+   *costs* precision (0.738 at k=12, 0.863 at k=48): compression is the gain, so measure
+   before claiming SVD "improves" anything.
+
+Wrong but tempting
+------------------
+- Comparing raw count rows with Euclidean distance (frequent words are far from all).
+- Forgetting the SVD sign ambiguity: vectors flip sign between libraries/runs.
+- Not masking the log: a word with no co-occurrences gives 0/0 = NaN, and ``np.maximum``
+  propagates NaN (a zero cell alone gives -inf, which the max does clip to 0).
 
 Follow-ups
 ----------
@@ -129,16 +141,19 @@ def main() -> None:
               "vehicle": ["car", "bus", "train", "truck", "bicycle"],
               "computer": ["laptop", "server", "keyboard", "printer", "router"]}
     label = {w: g for g, ws in groups.items() for w in ws}
-    hits = total = 0
-    raw = C / np.maximum(np.linalg.norm(C, axis=1, keepdims=True), 1e-12)
-    raw_hits = 0
-    for w in sorted(label):
-        hits += sum(label.get(n) == label[w] for n, _ in nearest(E, vocab, w, 4))
-        raw_hits += sum(label.get(n) == label[w] for n, _ in nearest(raw, vocab, w, 4))
-        total += 4
+
+    def unit_rows(X: np.ndarray) -> np.ndarray:
+        return X / np.maximum(np.linalg.norm(X, axis=1, keepdims=True), 1e-12)
+
+    def precision_at_4(V: np.ndarray) -> float:
+        hits = sum(label.get(n) == label[w] for w in sorted(label) for n, _ in nearest(V, vocab, w, 4))
+        return hits / (4 * len(label))
+
     print(f"\nsame-category precision@4 over {len(label)} nouns:")
-    print(f"  raw co-occurrence rows: {raw_hits / total:.3f}")
-    print(f"  PPMI + SVD (k=12):      {hits / total:.3f}")
+    print(f"  raw co-occurrence rows ({len(vocab)} dims): {precision_at_4(unit_rows(C)):.3f}")
+    print(f"  PPMI rows ({len(vocab)} dims):              {precision_at_4(unit_rows(M)):.3f}")
+    for k in (12, 48):
+        print(f"  PPMI + SVD (k={k} dims):            {precision_at_4(svd_embeddings(M, k)):.3f}")
 
 
 if __name__ == "__main__":

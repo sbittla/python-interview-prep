@@ -3,6 +3,7 @@ S =
  [ 0.7071  0.7071 -0.7071]
  [ 0.      0.      0.    ]]
 loop agrees: True
+precomputed-norm loop agrees: True
 zero-vector row is all 0: True
 
 == tiny retrieval demo ==

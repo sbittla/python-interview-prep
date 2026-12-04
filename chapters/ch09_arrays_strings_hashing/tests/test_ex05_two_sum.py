@@ -30,3 +30,9 @@ def test_random_against_brute(load):
         else:
             i, j = pair
             assert i < j and nums[i] + nums[j] == target
+
+
+def test_insert_before_lookup_is_wrong(load):
+    m = load("ex05_two_sum")
+    assert m.wrong_insert_first([3, 2, 4], 6) == (0, 0)             # 3 paired with itself
+    assert m.solve([3, 2, 4], 6) == (1, 2)

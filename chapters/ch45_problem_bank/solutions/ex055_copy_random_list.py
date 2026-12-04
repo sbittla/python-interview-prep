@@ -131,7 +131,7 @@ def solve(head: Node | None) -> Node | None:
 
 
 # Minimal interview version (dict, the one to write first)
-def interview_version(head):
+def minimal(head):
     m = {None: None}
     n = head
     while n:
@@ -161,6 +161,7 @@ def main() -> None:
             a, b = a.next, b.next
         print(f"{spec} -> copy {describe(clone)} | original intact: "
               f"{describe(original) == spec} | shares nodes: {shares}")
+    print(f"minimal: {describe(minimal(build([(1, 1), (2, 0)])))}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+'PAYPALISHIRING', rows=3 -> 'PAHNAPLSIIGYIR'
+'PAYPALISHIRING', rows=4 -> 'PINALSIGYAHRPI'
+'AB', rows=1 -> 'AB'
+'A', rows=5 -> 'A'
+'', rows=2 -> ''
+'ABCDE', rows=2 -> 'ACEBD'
+'ABCDEFGHIJ', rows=5 -> 'AIBHJCGDFE'
+grid, buckets and minimal agree: True

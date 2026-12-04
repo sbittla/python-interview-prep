@@ -23,7 +23,8 @@ Constraints
 
 Approach ladder
 ---------------
-1. Buggy  — assumes it can iterate multiple times.
+1. Buggy  — assumes it can iterate multiple times. O(n) on a list; on an iterator
+   the second pass sees nothing.
 2. Fixed  — materialise once: `values = list(values)`. O(n) extra space.
 3. One pass — track min, max, sum and count in a single loop: O(1) extra space,
    works on streams too large to hold in memory (it still needs them to end).

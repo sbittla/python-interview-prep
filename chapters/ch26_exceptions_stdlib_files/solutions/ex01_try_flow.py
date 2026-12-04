@@ -41,6 +41,9 @@ Approach ladder
 3. Optimal    — tiny ``try`` that contains only the risky call, specific ``except`` clauses, success
    work in ``else`` (so its own errors are not mistaken for the guarded failure), cleanup in
    ``finally``. Each rung reduces the set of errors you accidentally catch.
+All rungs cost O(1) time and space; the ladder is about correctness (what gets caught), not speed.
+Entering a ``try`` block is essentially free on CPython 3.11+ ("zero-cost" exceptions); actually
+raising and catching is the expensive part, so use exceptions for exceptional paths.
 
 Hints
 -----
@@ -52,7 +55,7 @@ Follow-ups
 ----------
 - What happens if ``finally`` itself raises? (It replaces the in-flight exception.)
 - Why is ``return`` inside ``finally`` a bad idea? (It silently discards exceptions; Python 3.14
-  emits a ``SyntaxWarning`` for it — PEP 765.)
+  emits a ``SyntaxWarning`` for it, and for ``break``/``continue`` leaving ``finally`` — PEP 765.)
 """
 from __future__ import annotations
 

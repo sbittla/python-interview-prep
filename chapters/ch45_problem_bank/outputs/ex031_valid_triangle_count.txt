@@ -1,0 +1,10 @@
+triangles in [2, 2, 3, 4]: 3
+triangles in [4, 2, 3, 4]: 4
+triangles in [1, 1, 2]: 0
+triangles in [0, 1, 1, 1]: 1
+triangles in [5, 5, 5, 5]: 4
+triangles in [7, 1]: 0
+triangles in []: 0
+brute force agrees: True
+sort+bisect agrees: True
+minimal version: 18

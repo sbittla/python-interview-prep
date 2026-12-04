@@ -1,0 +1,13 @@
+TTL 10 set at 0 -> [(9.999, 1), (10.0, None)]
+LRU, max 2: after get(a), set(c): ['a', 'c']
+
+key differs by tenant: True
+whitespace-normalised: True
+temperature 0.7 cacheable: False
+
+5 concurrent identical misses: (1, ['str', 'str', 'str', 'str', 'str'], 'answer(same question)', 1.0)
+first fetch fails (503):      (2, ['ServerError', 'ServerError', 'ServerError', 'ServerError', 'ServerError'], 'answer(same question)', 2.0)
+  t1 'what is the refund policy for EU orders'          sim=1.000 -> ('EU: 30 days', 1.0)
+  t1 "What's the refund window for orders in the EU?"   sim=0.714 -> None
+  t1 'What is the refund policy for US orders?'         sim=0.875 -> ('EU: 30 days', 0.875)
+  t2 'What is the refund policy for EU orders?'         sim=1.000 -> None

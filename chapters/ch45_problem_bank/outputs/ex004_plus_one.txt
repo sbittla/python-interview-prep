@@ -1,0 +1,9 @@
+[1, 2, 3] + 1 -> [1, 2, 4]
+[1, 9, 9] + 1 -> [2, 0, 0]
+[9, 9] + 1 -> [1, 0, 0]
+[0] + 1 -> [1]
+[9] + 1 -> [1, 0]
+[4, 3, 2, 1] + 1 -> [4, 3, 2, 2]
+10000 nines + 1 -> length 10001, first digit 1, rest all zero: True
+input unchanged: True
+minimal agrees: True

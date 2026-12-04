@@ -41,6 +41,7 @@ Approach ladder
    boundary; adding a new error means editing every boundary.
 3. Optimal    — a common base with class attributes ``code`` and ``status``; the boundary catches
    ``AppError`` once and reads the attributes (polymorphism instead of ``if`` chains).
+Cost: every rung is O(1) per request; the boundary edits drop from O(#error kinds) clauses to one.
 
 Hints
 -----

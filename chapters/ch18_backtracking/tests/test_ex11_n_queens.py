@@ -27,3 +27,9 @@ def test_boards_are_valid(load):
         assert len(set(cols)) == 8
         assert len({r - c for r, c in enumerate(cols)}) == 8
         assert len({r + c for r, c in enumerate(cols)}) == 8
+
+
+@pytest.mark.parametrize("n", range(1, 9))
+def test_solve_and_count_agree(load, n):
+    m = load("ex11_n_queens")
+    assert len(m.solve(n)) == m.count(n)

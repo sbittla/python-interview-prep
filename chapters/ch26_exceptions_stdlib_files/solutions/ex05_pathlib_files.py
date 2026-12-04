@@ -15,6 +15,8 @@ Implement four helpers and exercise them inside a ``tempfile.TemporaryDirectory(
 3. ``count_lines(path)`` counts lines by *streaming* the file (never ``read()`` the whole file).
 4. ``read_text_fallback(path)`` decodes as UTF-8, and if that fails falls back to Latin-1,
    returning ``(text, encoding_used)``.
+5. ``atomic_write_text(path, text)`` replaces a file so that a crash mid-write never leaves a
+   truncated file behind.
 
 Examples
 --------
@@ -24,16 +26,18 @@ Examples
 Constraints
 -----------
 - Always pass ``encoding=`` when opening text files (the platform default differs: Windows may not
-  use UTF-8 unless UTF-8 mode is on).
+  use UTF-8 unless UTF-8 Mode is on; PEP 686 turns it on by default from 3.15, so pass
+  ``encoding=`` for 3.10–3.14).
 - Never print absolute temp paths (they differ every run).
 
 Approach ladder
 ---------------
-1. Brute force — ``open(path).read().split("\\n")`` to count lines: loads the whole file and relies on
-   the platform encoding.
-2. Improved   — ``with open(path, encoding="utf-8")`` so the file is closed and decoded predictably.
-3. Optimal    — iterate the file object line by line (O(1) memory) and use ``pathlib`` for path
-   manipulation instead of string concatenation.
+1. Brute force — ``open(path).read().split("\\n")`` to count lines: O(n) time and O(n) memory for
+   an n-byte file, platform-default encoding, and one extra "line" when the file ends with a newline.
+2. Improved   — ``with open(path, encoding="utf-8")`` + ``read().splitlines()``: closed, decoded
+   predictably and counted correctly, but still O(n) memory.
+3. Optimal    — iterate the file object line by line: O(n) time, O(longest line) memory, so a
+   10 GB log is fine. Why move up: same answer, bounded memory.
 
 Hints
 -----
@@ -46,10 +50,14 @@ Follow-ups
 ----------
 - What does ``newline=""`` do for CSV files? (Disables newline translation so the csv module can
   handle ``\\r\\n`` itself.)
-- How do you write a file atomically? (See exercise 12.)
+- How do you write a file atomically? ``atomic_write_text`` below: write a temporary file in the
+  same folder, then ``os.replace`` it over the target. On POSIX (same file system) readers see
+  the old or the new file, never half of one; also fsync the directory for a durable rename. On
+  Windows it is best effort and raises ``PermissionError`` if another handle has the target open.
 """
 from __future__ import annotations
 
+import os
 import tempfile
 from pathlib import Path
 
@@ -73,6 +81,17 @@ def build_tree(root: Path, files: dict[str, str]) -> list[str]:
     return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
 
 
+def count_lines_naive(path: Path) -> int:
+    """Rung 1 (wrong-but-tempting): O(n) memory and off by one on a trailing newline."""
+    with open(path, encoding="utf-8") as fh:
+        return len(fh.read().split("\n"))
+
+
+def count_lines_read(path: Path) -> int:
+    """Rung 2: correct, but holds the whole file in memory."""
+    return len(Path(path).read_text(encoding="utf-8").splitlines())
+
+
 def count_lines(path: Path) -> int:
     count = 0
     with open(path, encoding="utf-8") as fh:     # file objects iterate lazily, line by line
@@ -87,6 +106,21 @@ def read_text_fallback(path: Path) -> tuple[str, str]:
         return data.decode("utf-8"), "utf-8"
     except UnicodeDecodeError:
         return data.decode("latin-1"), "latin-1"   # latin-1 can decode any byte sequence
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    """Write ``text`` so readers see the old file or the new one, never a partial write."""
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with open(fd, "w", encoding="utf-8") as fh:
+            fh.write(text)
+            fh.flush()
+            os.fsync(fh.fileno())                 # else power loss can leave an empty file
+        os.replace(tmp, path)                     # atomic on POSIX, same file system
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)         # never leave the temp file behind
+        raise
 
 
 def main() -> None:
@@ -113,7 +147,13 @@ def main() -> None:
         print("txt files:", sorted(p.name for p in root.rglob("*.txt")))
 
         print("\n== count_lines (streaming) ==")
-        print("todo.txt lines:", count_lines(todo))
+        for fn in (count_lines_naive, count_lines_read, count_lines):
+            print(f"{fn.__name__:<17} -> {fn(todo)}")
+
+        print("\n== atomic_write_text ==")
+        atomic_write_text(todo, "replaced\n")
+        print("content:", repr(todo.read_text(encoding="utf-8")),
+              "| leftovers:", sorted(p.name for p in todo.parent.iterdir() if p.is_file()))
 
         print("\n== binary vs text ==")
         legacy = root / "legacy.txt"

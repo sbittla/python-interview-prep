@@ -1,0 +1,10 @@
+     AB -> A  (A seats 1, B seats 1)
+    ABB -> B  (A seats 1, B seats 2)
+   BAAB -> B  (A seats 2, B seats 2)
+    AAA -> A  (A seats 3, B seats 0)
+  ABBAA -> A  (A seats 3, B seats 2)
+  BBAAA -> B  (A seats 3, B seats 2)
+ ABABAB -> A  (A seats 3, B seats 3)
+  AABBB -> A  (A seats 2, B seats 3)
+10000 seats alternating -> A
+minimal: A

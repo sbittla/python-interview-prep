@@ -19,21 +19,32 @@ Examples
 
 Constraints
 -----------
-- NumPy only. 1 ≤ k ≤ n_train. Labels are non-negative integers.
+- NumPy only. Labels are non-negative integers.
+- ValueError unless 1 ≤ k ≤ n_train (k > n would silently vote with fewer than k neighbours).
 
 Approach ladder
 ---------------
-1. Brute force — Python double loop over (query, train) pairs then sort: O(q·n·d + q·n log n).
-2. Vectorised — ‖a−b‖² = ‖a‖² + ‖b‖² − 2a·b gives all distances with one matrix multiply;
-   np.argpartition finds the k smallest in O(n) per query instead of O(n log n).
-3. At scale — KD-trees / ball trees for low d, approximate nearest neighbours (HNSW, IVF) for
-   high d (Chapter 40). kNN has no training cost but O(n·d) memory and query time.
+Training is O(1) (store the data, O(n·d) memory); all the cost is at query time.
+1. Brute force — Python loops over (query, train) pairs, then sort: O(q·n·d + q·n log n) time.
+2. Vectorised — ‖a−b‖² = ‖a‖² + ‖b‖² − 2a·b gives all q×n distances with one matrix multiply
+   (§33.9): same O(q·n·d) arithmetic but in BLAS, plus O(q·n) memory (batch the queries when
+   that is too big). Why move up: identical answers, no interpreter loop. Selecting the k
+   nearest: a stable argsort, O(n log n) per query, breaks distance ties by index;
+   np.argpartition is O(n) but its order among ties is unspecified.
+3. At scale — KD-trees / ball trees for low d, approximate nearest neighbours (HNSW, IVF; §40.7)
+   for high d. Why move up: rung 2 still touches all n points for every query.
 
 Hints
 -----
 - Clip tiny negative distances (floating-point cancellation) to 0.
 - np.bincount(labels, minlength=c).argmax() returns the smallest label among ties.
 - Use a stable sort so that equal distances resolve by index.
+
+Wrong-but-tempting
+------------------
+- Forgetting to scale features (main: an irrelevant large-scale feature drops accuracy to 0.58).
+- Choosing k on the test set, or evaluating k = 1 on the training set (always 100%).
+- Using argpartition and expecting deterministic tie-breaking.
 
 Follow-ups
 ----------
@@ -72,7 +83,26 @@ def pairwise_sq_dists(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     return np.maximum(a2 + b2 - 2.0 * A @ B.T, 0.0)
 
 
+def _check_k(k: int, n: int) -> None:
+    if not 1 <= k <= n:
+        raise ValueError(f"k must be in [1, {n}], got {k}")
+
+
+def knn_predict_brute(X_train, y_train, X_query, k: int) -> np.ndarray:
+    """Rung 1: loops over pairs, sort by (distance, index), count votes in a dict."""
+    _check_k(k, len(X_train))
+    out = []
+    for q in X_query:
+        dists = sorted((float(((q - x) ** 2).sum()), i) for i, x in enumerate(X_train))
+        votes: dict[int, int] = {}
+        for _, i in dists[:k]:
+            votes[int(y_train[i])] = votes.get(int(y_train[i]), 0) + 1
+        out.append(min(votes, key=lambda c: (-votes[c], c)))   # most votes, then smallest label
+    return np.array(out)
+
+
 def knn_predict(X_train: np.ndarray, y_train: np.ndarray, X_query: np.ndarray, k: int) -> np.ndarray:
+    _check_k(k, len(X_train))
     D = pairwise_sq_dists(X_query, X_train)
     nn = np.argsort(D, axis=1, kind="stable")[:, :k]      # (q, k) indices
     n_classes = int(y_train.max()) + 1
@@ -100,6 +130,12 @@ def main() -> None:
 
     same = np.allclose(pairwise_sq_dists(X_val[:5], X_tr[:7]), pairwise_sq_dists_loops(X_val[:5], X_tr[:7]))
     print("vectorised distances match loops:", bool(same))
+    print("vectorised predictions match brute force:",
+          bool(np.array_equal(knn_predict(X_tr, y_tr, X_val, 5), knn_predict_brute(X_tr, y_tr, X_val, 5))))
+    try:
+        knn_predict(X_tr[:3], y_tr[:3], X_val[:1], k=4)
+    except ValueError as exc:
+        print("k > n:", exc)
 
     best, scores = choose_k(X_tr, y_tr, X_val, y_val, ks=[1, 3, 5, 9, 15, 31, 101])
     for k, s in scores.items():

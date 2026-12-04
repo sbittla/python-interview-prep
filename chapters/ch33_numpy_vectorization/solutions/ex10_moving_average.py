@@ -26,13 +26,17 @@ Hints
 - ``np.convolve(x, np.ones(w)/w, mode="valid")``.
 - ``np.lib.stride_tricks.sliding_window_view(x, w).mean(axis=1)`` (O(n*w)).
 
-Approach ladder
----------------
-1. Brute force — mean of each slice in a loop: O(n*w).
-2. Improved   — ``sliding_window_view(x, w).mean(1)``: vectorised but still O(n*w) work;
-   ``np.convolve``: O(n*w) direct (fine for small w).
-3. Optimal    — prefix sums: O(n) regardless of w. Caveat: large cumulative sums lose precision for
-   long float32 series; use float64 or periodic re-anchoring.
+Approach ladder (n = len(x), window w)
+--------------------------------------
+1. Brute force — mean of each slice in a Python loop: O(nw) time, O(n) output, n - w + 1 Python
+   iterations.
+2. Improved   — ``sliding_window_view(x, w).mean(1)``: O(nw) work in C; the (n-w+1, w) window
+   array is a strided VIEW (no copy), so memory stays O(n). ``np.convolve`` is also direct O(nw).
+   Why move up from 1: no Python loop.
+3. Optimal    — prefix sums (→ §10.8): window sum = c[i+w] - c[i], O(n) time and O(n) memory
+   whatever w is. Why move up from 2: w drops out of the cost. Caveat: c grows with the series,
+   so float32 or very long series lose digits (catastrophic cancellation in c[i+w] - c[i]); keep
+   float64 or re-anchor the running sum periodically.
 
 Follow-ups
 ----------
@@ -107,6 +111,14 @@ def main() -> None:
     print("\n== ewma ==")
     print("ewma(x, 0.5):", ewma(x, 0.5))
     print("ewma(x, 1.0) == x:", np.array_equal(ewma(x, 1.0), x))
+
+    print("\n== prefix-sum precision in float32 ==")
+    long = np.full(2_000_000, 0.1, dtype=np.float32) + np.float32(1000.0)
+    c32 = np.cumsum(np.insert(long, 0, np.float32(0)))
+    err32 = float(np.abs((c32[10:] - c32[:-10]) / 10 - 1000.1).max())
+    print("float32 prefix-sum error > 1:", err32 > 1.0)
+    print("float64 prefix-sum error < 1e-6:",
+          float(np.abs(moving_average(long.astype(np.float64), 10) - long[:1].astype(np.float64)).max()) < 1e-6)
 
 
 if __name__ == "__main__":

@@ -1,13 +1,20 @@
 text: 'the farmer feeds the goat every morning.'
-  bytes=40 tokens=15 pieces=['the', ' farm', 'er', ' f', 'e', 'eds', ' the', ' g', 'o', 'at', ' every', ' m', 'or', 'ning', '.']
+  bytes=40 tokens=15 pieces=[b'the', b' farm', b'er', b' f', b'e', b'eds', b' the', b' g', b'o', b'at', b' every', b' m', b'or', b'ning', b'.']
   round trip ok: True  matches naive: True
 text: 'The engineer repairs the spaceship!'
-  bytes=35 tokens=25 pieces=['T', 'he', ' e', 'n', 'g', 'in', 'e', 'er', ' r', 'e', 'p', 'a', 'i', 'r', 's', ' the', ' s', 'p', 'a', 'c', 'es', 'h', 'i', 'p', '!']
+  bytes=35 tokens=25 pieces=[b'T', b'he', b' e', b'n', b'g', b'in', b'e', b'er', b' r', b'e', b'p', b'a', b'i', b'r', b's', b' the', b' s', b'p', b'a', b'c', b'es', b'h', b'i', b'p', b'!']
   round trip ok: True  matches naive: True
-text: 'café naïve 東京 🙂'
-  bytes=24 tokens=24 pieces=['c', 'a', 'f', '�', '�', ' ', 'n', 'a', '�', '�', 'v', 'e', ' ', '�', '�', '�', '�', '�', '�', ' ', '�', '�', '�', '�']
+text: 'café 東京 🙂'
+  bytes=17 tokens=17 pieces=[b'c', b'a', b'f', b'\xc3', b'\xa9', b' ', b'\xe6', b'\x9d', b'\xb1', b'\xe4', b'\xba', b'\xac', b' ', b'\xf0', b'\x9f', b'\x99', b'\x82']
   round trip ok: True  matches naive: True
 
 emoji ids: [240, 159, 153, 130]  (4 raw bytes, no merges learned)
-decode first 2 bytes only: '�'
+decode first 2 ids only: '�'
+per-token decode: ['�', '�', '�', '�']
+StreamDecoder:    ['', '', '', '🙂', '']
+empty string: [] -> ''
+whitespace round trip: True
+
+BPE encode ' dinner':    [b' d', b'in', b'n', b'er']
+longest match ' dinner': [b' d', b'in', b'ne', b'r']  (wrong)
 corpus round trip ok: True  bytes/token: 2.38

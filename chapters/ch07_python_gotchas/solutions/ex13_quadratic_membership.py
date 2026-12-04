@@ -1,5 +1,5 @@
 """
-Exercise 13 — Deduplication That Gets Slow              [Tier: ★ Core]
+Exercise 13 — Deduplication That Gets Slow              [Tier: ◆ Extended]
 Chapter 07 · Pattern: find-and-fix (performance) · Target time: 8 min
 
 Problem
@@ -25,7 +25,7 @@ Approach ladder
 ---------------
 1. Buggy  — list membership: O(n^2) time.
 2. Fixed  — set membership: O(n) average time, O(n) space.
-3. One-liner — `list(dict.fromkeys(items))` (dicts keep insertion order, 3.7+).
+3. One-liner — `list(dict.fromkeys(items))` (dicts keep insertion order, 3.7+). O(n) average.
 
 Follow-ups
 ----------

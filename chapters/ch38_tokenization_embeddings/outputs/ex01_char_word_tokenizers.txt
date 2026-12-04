@@ -5,7 +5,7 @@ word vocab size (min_freq=2): 116  top 8: ['the', '.', 'she', 'at', 'a', 'to', '
 sample: 'The engineer repairs the laptop.'
 char ids (32): [1, 11, 8, 2, 8, 16, 10, 12, 16, 8, 8, 20, 2, 20, 8, 18] ...
 word ids (6): [2, 96, 101, 2, 37, 3]
-char round trip exact: False
+char round trip exact: False  ('T' never seen -> <unk>)
 word round trip: 'the engineer repairs the laptop.'  (case lost)
 
 unseen: 'The astronaut repairs the spaceship in orbit!'

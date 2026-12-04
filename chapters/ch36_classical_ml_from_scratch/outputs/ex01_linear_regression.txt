@@ -9,6 +9,6 @@ gradient descent w: [1.955, -3.0481, 0.5265] b: 3.9819
   epoch 499 mse=0.2500
 max |GD - closed form| < 1e-6: True
 train mse=0.2500 r2=0.9818
-solve on duplicated column: LinAlgError: Singular matrix
+rank of [X_dup, 1]: 4 of 5
 lstsq minimum-norm w: [0.9775, -3.0481, 0.5265, 0.9775]
 lr=1.5 loss at epoch 0, 10, 19: ['27.53', '9.954e+06', '8.565e+12']

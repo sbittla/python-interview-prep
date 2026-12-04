@@ -1,0 +1,12 @@
+row 1: 0
+row 2: 01
+row 3: 0110
+row 4: 01101001
+solve(1, 1) = 0
+solve(3, 2) = 1
+solve(4, 5) = 1
+solve(60, 576460752303423488) = 1
+solve(60, 123456789012) = 1
+recursive agrees on row 10: True
+brute force agrees on row 8: True
+solve(3, 5) -> ValueError: need n >= 1 and 1 <= k <= 2^(n-1)

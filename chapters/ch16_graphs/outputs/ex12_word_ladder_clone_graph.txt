@@ -1,0 +1,9 @@
+ladder hit->cog: ['hit', 'hot', 'dot', 'dog', 'cog']
+length bfs / bidirectional / brute: 5 5 5
+no cog in list: 0 0
+one step      : 2 2
+4096-word ladder aaaaaa->dddddd: 7 7
+words expanded  one-way: 3367 | bidirectional: 308
+clone adjacency: [[2, 4], [1, 3], [2, 4], [1, 3]] same as original: True
+shares a node object: False
+clone(None): None | single node: [[]]

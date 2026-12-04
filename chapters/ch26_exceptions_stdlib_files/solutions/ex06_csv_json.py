@@ -21,7 +21,7 @@ Examples
 --------
 >>> orders, bad = load_orders(DATA)
 >>> len(orders), bad
-(5, [(5, "quantity: invalid literal for int() with base 10: 'two'")])
+(5, [(5, "quantity: invalid value 'two'")])
 
 Constraints
 -----------
@@ -30,10 +30,13 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — ``line.split(",")``: breaks on ``"Widget, large"``.
-2. Improved   — ``csv.reader`` handles quoting, but positional indexes are fragile when columns move.
+1. Brute force — ``line.split(",")``: O(n) but wrong: ``"Widget, large"`` becomes two fields.
+2. Improved   — ``csv.reader`` handles quoting, but positional indexes break when columns move.
 3. Optimal    — ``csv.DictReader`` + per-field converters, collecting bad rows instead of crashing;
    ``json.dumps(default=...)`` for types JSON does not know.
+Every rung is O(n) time for n input characters; rung 3 keeps the orders (O(rows) memory), and a
+streaming variant that aggregates while reading needs only O(customers). Why move up: correct
+quoting first, then robustness to column order and to bad rows.
 
 Hints
 -----
@@ -53,7 +56,7 @@ import json
 import tempfile
 from collections import defaultdict
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "orders.csv"
@@ -66,22 +69,33 @@ CONVERTERS = {
 }
 
 
+def split_naive(line: str) -> list[str]:
+    """Rung 1 (wrong-but-tempting): splits inside quoted fields."""
+    return line.rstrip("\n").split(",")
+
+
+def parse_row(row: dict) -> dict:
+    """Return a typed copy of one CSV row or raise ValueError naming the bad field."""
+    typed = dict(row)
+    for field, convert in CONVERTERS.items():
+        try:
+            typed[field] = convert(row[field])
+        # int/date raise ValueError, Decimal raises InvalidOperation (an ArithmeticError),
+        # a short row leaves the field as None -> TypeError.
+        except (ValueError, TypeError, InvalidOperation) as exc:
+            raise ValueError(f"{field}: invalid value {row[field]!r}") from exc
+    return typed
+
+
 def load_orders(path: Path) -> tuple[list[dict], list[tuple[int, str]]]:
     orders, bad_rows = [], []
     with open(path, encoding="utf-8", newline="") as fh:
         reader = csv.DictReader(fh)
         for row in reader:
             try:
-                typed = dict(row)
-                for field, convert in CONVERTERS.items():
-                    try:
-                        typed[field] = convert(row[field])
-                    except Exception as exc:  # converter-specific errors vary (ValueError, InvalidOperation)
-                        raise ValueError(f"{field}: {exc}") from exc
+                orders.append(parse_row(row))
             except ValueError as exc:
-                bad_rows.append((reader.line_num, str(exc)))
-                continue
-            orders.append(typed)
+                bad_rows.append((reader.line_num, str(exc)))   # line where the row ended
     return orders, bad_rows
 
 
@@ -104,14 +118,21 @@ def to_json(report) -> str:
     return json.dumps(report, default=_json_default, sort_keys=True, indent=2)
 
 
-def write_csv(path: Path, rows: list[dict]) -> None:
+def write_csv(path: Path, rows: list[dict], fieldnames: list[str] | None = None) -> None:
+    if fieldnames is None:
+        if not rows:
+            raise ValueError("no rows: pass fieldnames to write a header-only file")
+        fieldnames = list(rows[0])
     with open(path, "w", encoding="utf-8", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
         writer.writeheader()
         writer.writerows(rows)
 
 
 def main() -> None:
+    first_line = DATA.read_text(encoding="utf-8").splitlines()[1]
+    print("naive split :", len(split_naive(first_line)), "fields", split_naive(first_line)[2:4])
+    print("csv.reader  :", len(next(csv.reader([first_line]))), "fields")
     orders, bad = load_orders(DATA)
     print(f"loaded {len(orders)} orders, {len(bad)} bad row(s)")
     for line, reason in bad:

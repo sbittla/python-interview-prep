@@ -10,8 +10,9 @@ Implement Lloyd's k-means:
 - ``init_kmeans_pp(X, k, rng)`` — k-means++: first centre uniform, each next centre sampled with
   probability proportional to D(x)², the squared distance to the nearest chosen centre;
 - ``kmeans(X, k, init, seed, max_iter, tol)`` returning (centroids, labels, inertia, n_iter),
-  where inertia = Σ‖xᵢ − μ_{c(i)}‖². An empty cluster is re-seeded at the point farthest from
-  its current centroid.
+  where inertia = Σ‖xᵢ − μ_{c(i)}‖². ``init`` is "k-means++", "random" or a (k, d) array of
+  starting centroids. An empty cluster is re-seeded at the point farthest from its own centroid;
+  several empty clusters in one step get *different* far points.
 
 Examples
 --------
@@ -23,20 +24,34 @@ Examples
 Constraints
 -----------
 - NumPy only; all randomness from ``np.random.default_rng(seed)``.
+- ValueError unless 1 ≤ k ≤ n. Duplicate points are allowed: k-means++ must not divide by
+  zero when every remaining point already coincides with a chosen centre.
 
 Approach ladder
 ---------------
-1. Naive — random init, single run: each iteration O(n·k·d), but it often converges to a poor
-   local minimum (two centres in one blob, one centre covering two blobs).
-2. Better — several random restarts, keep the lowest inertia (sklearn's n_init).
-3. k-means++ — O(n·k·d) seeding that is O(log k)-competitive in expectation with the optimum;
-   in practice fewer iterations and lower inertia from a single run.
+Each Lloyd iteration: assignment O(n·k·d) time, update O(n·d); this implementation's
+broadcast distance tensor uses O(n·k·d) memory (the §33.9 expansion trick needs only O(n·k)).
+Inertia never increases, so Lloyd's algorithm stops in a local minimum. Inference (assign a
+new point): O(k·d).
+1. Naive — random init, single run: can converge to a poor local minimum (two centres in one
+   blob, one centre covering two blobs).
+2. Better — R random restarts, keep the lowest inertia (scikit-learn's n_init): R× the cost.
+   Why move up: one unlucky start no longer decides the answer.
+3. k-means++ — O(n·k·d) seeding whose expected inertia is within O(log k) of the optimum.
+   Why move up: on the demo's 9 blobs it gives lower mean inertia and fewer iterations than
+   random init, though not on every seed — so combine it with a few restarts.
 
 Hints
 -----
 - Assignment step: argmin over the (n, k) squared-distance matrix.
 - Update step: mean of the points assigned to each centre.
 - Stop when centres move less than tol (or labels stop changing).
+
+Wrong-but-tempting
+------------------
+- Re-seeding every empty cluster at *the* farthest point: two clusters end up identical.
+- Comparing inertia across different k to "pick the best k": inertia always falls as k grows.
+- Not standardising features, or running k-means on categorical codes.
 
 Follow-ups
 ----------
@@ -72,8 +87,11 @@ def init_kmeans_pp(X: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarra
     centers = [X[rng.integers(len(X))]]
     d2 = ((X - centers[0]) ** 2).sum(axis=1)
     for _ in range(1, k):
-        probs = d2 / d2.sum()
-        nxt = X[rng.choice(len(X), p=probs)]
+        total = d2.sum()
+        if total > 0:
+            nxt = X[rng.choice(len(X), p=d2 / total)]
+        else:                                   # every point coincides with a centre (duplicates)
+            nxt = X[rng.integers(len(X))]
         centers.append(nxt)
         d2 = np.minimum(d2, ((X - nxt) ** 2).sum(axis=1))
     return np.array(centers)
@@ -81,21 +99,32 @@ def init_kmeans_pp(X: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarra
 
 def kmeans(X: np.ndarray, k: int, init: str = "k-means++", seed: int = 0,
            max_iter: int = 100, tol: float = 1e-6):
+    X = np.asarray(X, dtype=float)
+    if not 1 <= k <= len(X):
+        raise ValueError(f"k must be in [1, {len(X)}], got {k}")
     rng = np.random.default_rng(seed)
-    C = init_kmeans_pp(X, k, rng) if init == "k-means++" else init_random(X, k, rng)
+    if isinstance(init, str):
+        C = init_kmeans_pp(X, k, rng) if init == "k-means++" else init_random(X, k, rng)
+    else:
+        C = np.array(init, dtype=float)
+        if C.shape != (k, X.shape[1]):
+            raise ValueError("init array must have shape (k, d)")
     labels = np.zeros(len(X), dtype=int)
     n_iter = 0
     for n_iter in range(1, max_iter + 1):
         D = _sq_dists(X, C)
         labels = D.argmin(axis=1)
         new_C = C.copy()
+        own = D[np.arange(len(X)), labels]          # each point's distance to its centroid
+        far_order = np.argsort(-own, kind="stable")  # farthest first
+        n_reseeded = 0
         for j in range(k):
             members = X[labels == j]
             if len(members):
                 new_C[j] = members.mean(axis=0)
-            else:                                   # empty cluster: re-seed at farthest point
-                far = int(D[np.arange(len(X)), labels].argmax())
-                new_C[j] = X[far]
+            else:                                   # empty: next-farthest point, never reused
+                new_C[j] = X[far_order[n_reseeded]]
+                n_reseeded += 1
         shift = np.sqrt(((new_C - C) ** 2).sum(axis=1)).max()
         C = new_C
         if shift < tol:
@@ -107,6 +136,13 @@ def kmeans(X: np.ndarray, k: int, init: str = "k-means++", seed: int = 0,
 
 
 def main() -> None:
+    X_dup = np.array([[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [1.0, 1.0]])
+    _, lab, inertia, _ = kmeans(X_dup, 3, seed=0)
+    print("k=3 on 2 distinct points (k-means++):", lab.tolist(), "inertia:", round(inertia, 4))
+    X_line = np.array([[0.0], [1.0], [2.0], [10.0], [11.0], [12.0]])
+    C, lab, inertia, _ = kmeans(X_line, 3, init=np.array([[1.0], [100.0], [200.0]]))
+    print("two empty clusters at start -> centroids:", sorted(np.round(C[:, 0], 4).tolist()),
+          "inertia:", round(inertia, 4))
     X_toy = np.array([[0.0, 0.0], [0.0, 1.0], [10.0, 0.0], [10.0, 1.0]])
     _, lab, inertia, _ = kmeans(X_toy, 2, seed=0)
     print("toy labels:", lab.tolist(), "inertia:", round(inertia, 4))

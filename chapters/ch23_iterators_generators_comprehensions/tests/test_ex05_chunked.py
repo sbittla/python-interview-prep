@@ -35,3 +35,18 @@ def test_bad_n(load):
 def test_padded(load):
     m = load("ex05_chunked")
     assert m.chunked_padded("abcde", 2, ".") == [("a", "b"), ("c", "d"), ("e", ".")]
+
+
+def test_chunked_validates_eagerly(load):
+    m = load("ex05_chunked")
+    with pytest.raises(ValueError):
+        m.chunked([1, 2], 0)          # no list(): must fail at call time
+    with pytest.raises(ValueError):
+        m.chunked([1, 2], -1)
+
+
+def test_chunks_are_independent_lists(load):
+    m = load("ex05_chunked")
+    chunks = list(m.chunked(range(4), 2))
+    chunks[0].append(99)
+    assert chunks[1] == [2, 3]

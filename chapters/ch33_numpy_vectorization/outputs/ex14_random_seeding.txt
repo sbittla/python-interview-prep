@@ -20,6 +20,8 @@ bootstrap std (SE)   : 0.1548  analytic s/sqrt(n): 0.1549
 loop version SE close: True
 
 == independent streams ==
+global seed: another caller's draws change your number: True
+local Generator unaffected: True
 worker 0: [35  3 54 84]
 worker 1: [80 78 43  6]
 worker 2: [71 79 13 97]

@@ -37,6 +37,8 @@ Approach ladder
    caller cannot handle categories differently.
 3. Optimal    — collect exception objects into an ``ExceptionGroup``; callers use ``except*`` to
    handle each category, and unhandled categories still propagate.
+Cost: rungs 2 and 3 are O(n) time and O(e) extra space for e errors; rung 1 stops early but needs
+up to e runs to surface everything. Why move up: one run reports all errors, typed.
 
 Hints
 -----

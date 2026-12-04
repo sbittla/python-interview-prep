@@ -1,0 +1,18 @@
+retry k :     0      1      2      3      4      5
+ceiling :  0.50   1.00   2.00   4.00   8.00   8.00
+full    :  0.32   0.03   0.55   0.89   5.89   5.41
+equal   :  0.47   0.54   1.42   2.06   4.87   6.02
+decorr  :  0.53   0.71   1.57   2.79   2.24   4.16
+herd of 100, none  jitter: max 100 clients in one 100 ms bucket
+herd of 100, equal jitter: max 30 clients in one 100 ms bucket
+herd of 100, full  jitter: max 16 clients in one 100 ms bucket
+
+503, 503, ok      : ['t=1 attempt 1: ServerError', 't=2.16192 attempt 2: ServerError', 't=3.31277 attempt 3: ok']
+429 retry-after 3 : ['t=0 attempt 1: RateLimitError', 't=4 attempt 2: ok']
+hang, ok          : ['t=2 attempt 1: TimeoutError', 't=3.16192 attempt 2: ok']
+400               : BadRequestError: 
+always 503        : RetryError: ['t=1 attempt 1: ServerError', 't=2.16192 attempt 2: ServerError', 't=3.31277 attempt 3: ServerError', 't=5.61463 attempt 4: ServerError']
+
+key=None: executions on server = 2, events = ['start', 'ServerError', 'start', 'ok']
+
+key=req-17: executions on server = 1, events = ['start', 'ServerError', 'replayed']

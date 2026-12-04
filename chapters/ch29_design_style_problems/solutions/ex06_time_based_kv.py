@@ -28,11 +28,14 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — key -> list of (ts, value); get scans the whole list. O(n) per get.
-2. Improved   — scan backwards from the newest version and stop early: still O(n) worst.
+1. Brute force — key -> list of (ts, value); get scans the whole list. O(1) set,
+   O(v) get for v versions of the key. Why move up: hot keys collect many versions.
+2. Backward scan — versions are appended in time order, so scan from the newest and stop
+   at the first ts <= t. Fast for "recent" reads, still O(v) worst case (old timestamps).
+   Why move up: worst case unchanged.
 3. Optimal    — the per-key list is already sorted (timestamps increase), so get is a
-   `bisect_right` on the timestamps: O(log n). Keep timestamps and values in two parallel
-   lists so bisect compares plain ints.
+   `bisect_right` on the timestamps: O(log v). Keep timestamps and values in two parallel
+   lists so bisect compares plain ints. O(1) amortised set; O(total versions) space.
 
 Hints
 -----
@@ -66,6 +69,22 @@ class TimeMapBrute:
         return best_v
 
 
+class TimeMapBackward:
+    """Rung 2: scan from the newest version; O(v) worst case."""
+
+    def __init__(self) -> None:
+        self.data: defaultdict[str, list[tuple[int, str]]] = defaultdict(list)
+
+    def set(self, key: str, value: str, timestamp: int) -> None:
+        self.data[key].append((timestamp, value))
+
+    def get(self, key: str, timestamp: int) -> str:
+        for t, v in reversed(self.data.get(key, [])):
+            if t <= timestamp:
+                return v
+        return ""
+
+
 class TimeMap:
     def __init__(self) -> None:
         self.times: defaultdict[str, list[int]] = defaultdict(list)
@@ -95,18 +114,20 @@ class TimeMap:
         return self.values[key][i - 1] if i else ""
 
     def history(self, key: str, t1: int, t2: int) -> list[tuple[int, str]]:
-        times = self.times.get(key, [])
+        times = self.times.get(key)
+        if not times:                               # do not create entries on reads
+            return []
         lo, hi = bisect_left(times, t1), bisect_right(times, t2)
         return list(zip(times[lo:hi], self.values[key][lo:hi]))
 
 
 def main() -> None:
-    for cls in (TimeMapBrute, TimeMap):
+    for cls in (TimeMapBrute, TimeMapBackward, TimeMap):
         tm = cls()
         tm.set("cfg", "v1", 10)
         tm.set("cfg", "v2", 20)
         tm.set("cfg", "v3", 30)
-        print(f"{cls.__name__:<13}", [tm.get("cfg", t) for t in (5, 10, 15, 20, 29, 30, 99)],
+        print(f"{cls.__name__:<15}", [tm.get("cfg", t) for t in (5, 10, 15, 20, 29, 30, 99)],
               "missing key ->", repr(tm.get("nope", 10)))
 
     tm = TimeMap()

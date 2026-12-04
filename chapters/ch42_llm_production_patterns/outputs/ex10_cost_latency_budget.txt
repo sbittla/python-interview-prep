@@ -1,0 +1,11 @@
+example-large 2000 in / 500 out: 0.0135
+same with 1500 cached          : 0.00945
+example-small 2000 in / 500 out: 0.001125
+ten += 0.1: float 0.9999999999999999, Decimal 1.0
+call 0: worst case 0.024, actual 0.021, spent 0.021
+call 1: worst case 0.024, actual 0.021, spent 0.042
+call 2: refused -> team-a: spent 0.042 + worst case 0.024 > budget 0.05
+
+latency(ttft=0.4, tpot=0.02, n=81) = 2.0
+max tokens in a 2.0 s budget: 81 | budget 0.3 s: 0
+mean 1.71 p50 1.1 p90 2.4 p99 6.0

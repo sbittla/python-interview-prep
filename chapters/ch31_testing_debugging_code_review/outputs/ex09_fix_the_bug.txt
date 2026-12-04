@@ -1,0 +1,16 @@
+find_index([1, 3, 5], 6): expected -1, buggy gave 'IndexError: list index out of range'
+   cause: hi starts at len(xs) but the loop treats it as inclusive: xs[len(xs)] IndexError
+   fixed passes all 4 cases: True
+add_tag('b'): expected ['b'], buggy gave ['a', 'b']
+   cause: the default list is created once at def time and shared by every call
+   fixed passes all 3 cases: True
+window_sums([1, 2, 3, 4], 2): expected [3, 5, 7], buggy gave [3, 5]
+   cause: range stops at len(xs) - 1, dropping the last window
+   fixed passes all 4 cases: True
+drop_negatives([-1, -2, 3]): expected [3], buggy gave [-2, 3]
+   cause: list.remove during iteration shifts items, so the iterator skips one
+   fixed passes all 4 cases: True
+is_anagram('aab', 'abb'): expected False, buggy gave True
+   cause: set() drops multiplicity; compare Counter objects
+   fixed passes all 4 cases: True
+add_tag_buggy returns the same list every call: True

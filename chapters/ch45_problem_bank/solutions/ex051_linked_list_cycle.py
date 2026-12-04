@@ -123,7 +123,7 @@ def solve(head: ListNode | None) -> ListNode | None:
 
 
 # Minimal interview version
-def interview_version(head):
+def minimal(head):
     slow = fast = head
     while fast and fast.next:
         slow, fast = slow.next, fast.next.next
@@ -139,6 +139,8 @@ def main() -> None:
     for values, pos in cases:
         head = build(values, pos)
         print(f"values={values} pos={pos} -> entry index {entry_index(head, solve(head))}")
+    head = build([3, 2, 0, -4], 1)
+    print(f"minimal: entry index {entry_index(head, minimal(head))}")
 
 
 if __name__ == "__main__":

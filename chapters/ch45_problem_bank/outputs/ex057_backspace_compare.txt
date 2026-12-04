@@ -1,0 +1,8 @@
+      'ab#c' vs 'ad#c'       -> True  (typed: 'ac', 'ac')
+      'a##c' vs '#a#c'       -> True  (typed: 'c', 'c')
+       'a#c' vs 'b'          -> False  (typed: 'c', 'b')
+          '' vs '###'        -> True  (typed: '', '')
+       'xa#' vs 'x'          -> True  (typed: 'x', 'x')
+   'bxj##tw' vs 'bxo#j##tw'  -> True  (typed: 'btw', 'btw')
+       'abc' vs 'abcd#e'     -> False  (typed: 'abc', 'abce')
+minimal agrees: True

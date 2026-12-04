@@ -15,3 +15,7 @@ w > n -> ValueError: window must satisfy 1 <= w <= len(x)
 == ewma ==
 ewma(x, 0.5): [1.     1.5    2.25   3.125  4.0625]
 ewma(x, 1.0) == x: True
+
+== prefix-sum precision in float32 ==
+float32 prefix-sum error > 1: True
+float64 prefix-sum error < 1e-6: True

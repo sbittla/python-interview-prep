@@ -39,12 +39,16 @@ def test_gate_and_weak_areas(load):
     assert len(weak) == 2
 
 
-@pytest.mark.parametrize("bad", ["too_high", "missing", "unknown"])
+@pytest.mark.parametrize("bad", ["too_high", "missing", "unknown", "bool", "float"])
 def test_validation(load, bad):
     m = load("ex03_readiness")
     ratings = _all(m, 2)
     if bad == "too_high":
         ratings["python_fluency"] = 5
+    elif bad == "bool":
+        ratings["python_fluency"] = True
+    elif bad == "float":
+        ratings["python_fluency"] = 2.5
     elif bad == "missing":
         ratings.pop("genai")
     else:

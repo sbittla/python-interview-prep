@@ -34,11 +34,16 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — ``line.split()`` and index positions: breaks when the message has spaces or the
-   level is padded.
-2. Improved   — one regex with positional groups (``m.group(3)``) — works but unreadable.
+1. Brute force — ``line.split(maxsplit=4)`` and index positions (``parse_line_split``): fine for
+   well-formed lines, but nothing is validated, so the garbage line comes back as a "record"
+   whose date is ``'this'``.
+2. Improved   — one regex with positional groups (``m.group(3)``): validates, but unreadable and
+   breaks silently when a group is added.
 3. Optimal    — anchored, compiled pattern with *named* groups (``(?P<level>...)``) and
-   ``fullmatch``/``match``; ``finditer`` for repeated tokens; ``sub`` with a callable for rewriting.
+   ``fullmatch``; ``finditer`` for repeated tokens; ``sub`` with a callable for rewriting.
+Every rung is O(L) per line of length L (these patterns have no nested quantifiers, so the regex
+engine does not backtrack exponentially); compiling once saves re-parsing the pattern, although
+``re`` also caches recently used patterns. Why move up: validation, then readability.
 
 Hints
 -----
@@ -69,6 +74,16 @@ LINE_RE = re.compile(
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 DURATION_RE = re.compile(r"\b(\d+)ms\b")
 REQ_RE = re.compile(r"REQ-(\d+)")
+
+
+def parse_line_split(line: str) -> dict | None:
+    """Rung 1 (wrong-but-tempting): accepts any line with five or more words."""
+    parts = line.split(maxsplit=4)
+    if len(parts) < 5:
+        return None
+    date, time, level, component, message = parts
+    return {"date": date, "time": time, "level": level,
+            "component": component.strip("[]"), "message": message}
 
 
 def parse_line(line: str) -> dict | None:
@@ -102,6 +117,7 @@ def main() -> None:
     for line in lines[:3] + [lines[5]]:
         print(parse_line(line))
 
+    print("split rung, garbage line:", parse_line_split(lines[5]))
     print("\n== level_counts ==", level_counts(lines))
     print("== emails ==", extract_emails("\n".join(lines)))
     print("== durations_ms ==", durations_ms(lines))

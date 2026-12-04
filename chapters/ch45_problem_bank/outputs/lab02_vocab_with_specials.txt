@@ -1,0 +1,10 @@
+vocab: [('<pad>', 0), ('<unk>', 1), ('<bos>', 2), ('<eos>', 3), ('cat', 4), ('sat', 5), ('the', 6), ('a', 7), ('dog', 8)]
+encode 'The bird sat' -> [2, 6, 1, 5, 3]; decode -> 'the <unk> sat'
+decode without skipping: '<bos> the <unk> sat <eos>'
+min_freq=2: ['<pad>', '<unk>', '<bos>', '<eos>', 'cat', 'sat', 'the']
+max_size=6: ['<pad>', '<unk>', '<bos>', '<eos>', 'cat', 'sat']
+empty corpus: ['<pad>', '<unk>', '<bos>', '<eos>']
+literal <unk> in corpus: ['<pad>', '<unk>', '<bos>', '<eos>', 'hi']
+max_size=3 -> ValueError: max_size must be at least the number of special tokens
+brute force agrees: True
+minimal agrees: True

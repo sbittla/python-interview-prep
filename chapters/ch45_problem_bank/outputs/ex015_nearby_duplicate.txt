@@ -1,0 +1,9 @@
+[1, 2, 3, 1], k=3 -> True
+[1, 2, 3, 1, 2, 3], k=2 -> False
+[1, 0, 1, 1], k=1 -> True
+[1, 1], k=0 -> False
+[], k=5 -> False
+[4, 5, 6, 4], k=100 -> True
+[1, 2, 1, 9, 9, 1], k=1 -> True
+brute force agrees: True
+last-seen and minimal agree: True

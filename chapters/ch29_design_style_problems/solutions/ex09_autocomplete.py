@@ -14,6 +14,8 @@ A search box suggests completions while the user types.
                             suggest(current input); ch == "#" submits the current input
                             (records it), resets the input and returns []
 
+A sentence listed twice in the constructor has its counts summed.
+
 Examples
 --------
 >>> ac = Autocomplete(["i love you", "island", "ironman", "i love coding"], [5, 3, 2, 2])
@@ -55,7 +57,9 @@ import heapq
 
 class AutocompleteBrute:
     def __init__(self, sentences: list[str], counts: list[int], k: int = 3) -> None:
-        self.counts = dict(zip(sentences, counts))
+        self.counts: dict[str, int] = {}
+        for s, c in zip(sentences, counts):          # a repeated sentence sums its counts
+            self.counts[s] = self.counts.get(s, 0) + c
         self.k = k
 
     def record(self, sentence: str) -> None:
@@ -66,6 +70,7 @@ class AutocompleteBrute:
         return sorted(hits, key=lambda s: (-self.counts[s], s))[: self.k]
 
 
+# provided
 class TrieNode:
     __slots__ = ("children", "top")
 

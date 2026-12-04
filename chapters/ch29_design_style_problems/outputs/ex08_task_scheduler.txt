@@ -5,6 +5,12 @@ tasks     n  sim  formula  schedule
 'ABCDEF'  2    6        6  ABCDEF
 'AAAA'    3   13       13  A___A___A___A
 ''        5    0        0  
+--- JobSchedulerSorted
+cancel temp-cleanup: True  cancel again: False
+run_until(10): [(0, 'heartbeat'), (4, 'heartbeat'), (5, 'email'), (8, 'heartbeat'), (10, 'report'), (10, 'backup')]
+after cancelling heartbeat, run_until(20): [(11, 'late')]
+pending: 0
+--- JobScheduler
 cancel temp-cleanup: True  cancel again: False
 run_until(10): [(0, 'heartbeat'), (4, 'heartbeat'), (5, 'email'), (8, 'heartbeat'), (10, 'report'), (10, 'backup')]
 after cancelling heartbeat, run_until(20): [(11, 'late')]

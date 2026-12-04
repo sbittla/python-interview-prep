@@ -1,4 +1,5 @@
 LRUCacheBrute    gets=['a', -1, -1, 'A', 'd'] order=[1, 4]
+LRUCacheTicks    gets=['a', -1, -1, 'A', 'd'] order=[1, 4]
 LRUCacheOrdered  gets=['a', -1, -1, 'A', 'd'] order=[1, 4]
 LRUCache         gets=['a', -1, -1, 'A', 'd'] order=[1, 4]
 capacity 1 keeps only last key: ['y'] get(x) = -1

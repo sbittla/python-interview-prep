@@ -17,4 +17,5 @@ floor/ceiling of 0: (None, 1)
 floor/ceiling of 10: (9, None)
 all equal [3,3,3,3]: [0, 3]
 empty: [-1, -1]
+wrong_no_bounds_check(nums, 10): IndexError: list index out of range
 first person aged >= 30: ('bo', 30)

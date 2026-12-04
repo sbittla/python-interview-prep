@@ -1,0 +1,12 @@
+[0, 0, None, 0, 0] -> 1 (dp 1)
+[0, 0, None, 0, None, 0, None, None, 0] -> 2 (dp 2)
+[0] -> 1 (dp 1)
+[0, 0, 0] -> 1 (dp 1)
+[0, 0, 0, 0, 0, 0, 0] -> 2 (dp 2)
+chain of 1 -> 1 (ceil(n/3) = 1)
+chain of 2 -> 1 (ceil(n/3) = 1)
+chain of 3 -> 1 (ceil(n/3) = 1)
+chain of 4 -> 2 (ceil(n/3) = 2)
+chain of 7 -> 3 (ceil(n/3) = 3)
+chain of 100000 -> 33334 (ceil(n/3) = 33334)
+minimal: 2

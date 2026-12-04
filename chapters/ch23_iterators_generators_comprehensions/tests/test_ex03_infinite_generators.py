@@ -31,3 +31,4 @@ def test_nth(load):
     m = load("ex03_infinite_generators")
     assert m.nth(m.fibonacci(), 10) == 55
     assert m.nth([1, 2], 5, "x") == "x"
+

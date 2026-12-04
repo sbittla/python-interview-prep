@@ -10,8 +10,8 @@ Count hits received in the last 300 seconds.
     hc.hit(timestamp)           -> None   (timestamps in whole seconds, non-decreasing)
     hc.get_hits(timestamp)      -> int    hits with  timestamp - window < t <= timestamp
 
-Implement a queue version (exact, memory grows with traffic) and a bucketed version
-(`window` fixed-size buckets, memory O(window) no matter how many hits per second).
+Implement a plain deque version, a ring of `window` buckets (fixed memory however many
+hits arrive per second), and a compressed deque of (second, count) pairs.
 
 Examples
 --------
@@ -27,12 +27,18 @@ Constraints
 
 Approach ladder
 ---------------
-1. Brute force — store every timestamp in a list; get_hits counts with a full scan. O(n).
-2. Improved   — deque; pop expired timestamps from the left, return len. Amortised O(1),
-   but O(hits in window) memory: a million hits per second means 300 million entries.
-3. Optimal for bursty traffic — two arrays of size `window`: `times[i]` and `counts[i]`
-   for slot i = t % window. A hit resets a slot whose stored time is stale. get_hits sums
-   the slots whose time is still inside the window: O(window) = O(1) w.r.t. traffic.
+1. Brute force — store every timestamp in a list; get_hits counts with a full scan.
+   O(1) hit, O(n) get_hits, O(n) memory for n hits ever. Why move up: the list never
+   shrinks and every query rescans history.
+2. Deque of timestamps — pop expired timestamps from the left, return len. O(1)
+   amortised hit and get_hits, but O(hits in window) memory: a million hits per second
+   means 300 million entries. Why move up: memory must not grow with traffic.
+3. Ring buckets — arrays `times[i]`, `counts[i]` for slot i = t % window. A hit resets a
+   slot whose stored second is stale. O(1) hit, O(window) get_hits, O(window) memory that
+   is allocated once — independent of traffic.
+3'. Compressed deque — (second, count) pairs plus a running total. O(1) amortised hit
+   and get_hits, O(min(hits, window)) memory. Usually the best single-process answer;
+   the ring buckets win when you want fixed, preallocated memory (or one lock per slot).
 
 Hints
 -----
@@ -61,6 +67,22 @@ class HitCounterBrute:
         return sum(1 for t in self.hits if timestamp - self.window < t <= timestamp)
 
 
+class HitCounterDeque:
+    """Rung 2: one deque entry per hit."""
+
+    def __init__(self, window: int = 300) -> None:
+        self.window = window
+        self.q: deque[int] = deque()
+
+    def hit(self, timestamp: int) -> None:
+        self.q.append(timestamp)
+
+    def get_hits(self, timestamp: int) -> int:
+        while self.q and self.q[0] <= timestamp - self.window:
+            self.q.popleft()
+        return len(self.q)
+
+
 class HitCounterQueue:
     """Deque of (second, count) pairs: exact, and compact when many hits share a second."""
 
@@ -87,6 +109,8 @@ class HitCounterQueue:
 
 
 class HitCounterBuckets:
+    """Rung 3: ring of `window` one-second buckets."""
+
     def __init__(self, window: int = 300) -> None:
         self.window = window
         self.times = [0] * window
@@ -107,7 +131,7 @@ class HitCounterBuckets:
 def main() -> None:
     hits = [1, 2, 3, 3, 3, 300, 301, 450, 600]
     queries = [3, 4, 300, 301, 302, 450, 600, 601, 899, 900, 1000]
-    for cls in (HitCounterBrute, HitCounterQueue, HitCounterBuckets):
+    for cls in (HitCounterBrute, HitCounterDeque, HitCounterBuckets, HitCounterQueue):
         hc = cls()
         answers = []
         hi = 0

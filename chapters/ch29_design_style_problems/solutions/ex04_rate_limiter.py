@@ -36,15 +36,20 @@ Constraints
 
 Approach ladder
 ---------------
-1. Fixed window — one counter per (client, window index). O(1) time/space, but allows a
-   burst of 2*limit across a window boundary (limit at 9.9s + limit at 10.0s).
-2. Sliding log — deque of timestamps; pop those older than now-window, then compare the
-   length with the limit. Exact, but O(limit) memory per client.
-3. Sliding window counter — two counters per client, O(1) memory, approximation error is
-   small in practice (assumes requests in the previous window were evenly spread).
-4. Token bucket — two numbers per client (tokens, last_refill); allows controlled bursts
-   up to `capacity` while enforcing a long-run average rate. Lazy refill on each call
-   means no background timer is needed.
+1. Fixed window — one (window index, count) pair per client. O(1) time and space.
+   Why move up: it admits a burst of 2*limit across a boundary (limit at t=9.9 and
+   limit more at t=10.0, all inside 0.1 s).
+2. Sliding log — deque of accepted timestamps; pop those <= now - window, then compare
+   the length with the limit. Exact. O(1) amortised time, O(limit) space per client.
+   Why move up: memory per client grows with the limit (limit 10**4/hour = 10**4 floats
+   per client).
+3. Sliding window counter — two counters per client (previous and current fixed window);
+   estimate = prev * (fraction of the previous window still inside the sliding window)
+   + curr. O(1) time and space. Approximate: it assumes the previous window's requests
+   were spread evenly. Why move up (sideways): you want bursts allowed on purpose.
+4. Token bucket — two numbers per client (tokens, last_refill); admits bursts up to
+   `capacity` while enforcing a long-run average of `refill_rate`. Lazy refill on each
+   call, so no background timer. O(1) time and space.
 
 Hints
 -----
@@ -164,6 +169,7 @@ class TokenBucketLimiter:
         return False
 
 
+# provided
 def simulate(limiter_factory, times: list[float], client: str = "u") -> str:
     """Run requests at the given times; return a string like '11011' (1 = allowed)."""
     clock = FakeClock()

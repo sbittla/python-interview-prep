@@ -1,0 +1,7 @@
+modulo, 10 -> 11 servers: moved 0.908
+ring vnodes=1    moved 0.005  max/mean load 2.17
+ring vnodes=10   moved 0.099  max/mean load 1.42
+ring vnodes=100  moved 0.103  max/mean load 1.09
+ring vnodes=500  moved 0.093  max/mean load 1.04
+removing s3 only moves keys that s3 owned: True
+empty ring -> ring is empty

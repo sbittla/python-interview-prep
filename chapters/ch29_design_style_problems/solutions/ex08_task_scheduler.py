@@ -35,16 +35,21 @@ Constraints
 Approach ladder
 ---------------
 Part A
-1. Simulation with a max-heap of remaining counts and a cooldown queue: O(T log 26).
+1. Simulation with a max-heap of remaining counts and a cooldown queue, one loop
+   iteration per time unit: O(answer * log 26) time, where answer <= T * (n + 1).
+   Why move up: idle units cost loop iterations; a large n makes the loop long.
 2. Counting formula: let f = max count, k = number of labels with count f.
-   answer = max(len(tasks), (f - 1) * (n + 1) + k). O(T). Why: the most frequent label
-   forms f-1 full "frames" of length n+1 plus a final partial frame of k tasks; if there
-   are enough other tasks to fill every gap, no idling is needed at all.
+   answer = max(len(tasks), (f - 1) * (n + 1) + k). O(T) time, O(26) space. Why: the
+   most frequent label forms f-1 full "frames" of length n+1 plus a final partial frame
+   of k tasks; if there are enough other tasks to fill every gap, no idling is needed.
 Part B
-1. Sorted list, re-sorted after each insert: O(n log n) per schedule.
-2. Heap of (run_at, priority, seq, id): O(log n) schedule and pop. Cancellation by
-   *lazy deletion* — mark the id cancelled and skip it when it surfaces: O(1) cancel.
-   Recurring jobs are re-pushed with run_at + every when they run.
+1. Sorted list (`bisect.insort` on (run_at, priority, seq)): O(n) schedule (shifting),
+   O(n) cancel (find + delete), O(n) per run because `pop(0)` shifts.
+   Why move up: 10**5 jobs makes every call a 10**5-element shift.
+2. Heap of (run_at, priority, seq, id): O(log n) schedule and run. Cancellation by
+   *lazy deletion* — drop the id from the live dict and skip its heap entry when it
+   surfaces: O(1) cancel. Recurring jobs are re-pushed with run_at + every after they run.
+   Space O(n + cancelled-but-not-yet-popped entries).
 
 Hints
 -----
@@ -61,6 +66,7 @@ Follow-ups
 from __future__ import annotations
 
 import heapq
+from bisect import insort
 from collections import Counter, deque
 
 
@@ -91,6 +97,7 @@ def least_interval(tasks: str, n: int) -> int:
     return max(len(tasks), (f - 1) * (n + 1) + k)
 
 
+# provided
 def schedule_order(tasks: str, n: int) -> str:
     """One optimal schedule as a string, '_' = idle (used for the demo)."""
     counts = Counter(tasks)
@@ -111,6 +118,48 @@ def schedule_order(tasks: str, n: int) -> str:
             out.append("_")
         time += 1
     return "".join(out)
+
+
+class JobSchedulerSorted:
+    """Part B rung 1: one sorted list. O(n) schedule, cancel and pop-front."""
+
+    def __init__(self) -> None:
+        # entries: (run_at, priority, seq, job_id, name, every)
+        self.queue: list[tuple[float, int, int, int, str, float | None]] = []
+        self.next_id = 0
+        self.seq = 0
+
+    def _insert(self, run_at, priority, job_id, name, every) -> None:
+        insort(self.queue, (run_at, priority, self.seq, job_id, name, every))
+        self.seq += 1                           # re-pushed repeats get a fresh seq too
+
+    def schedule(self, name: str, run_at: float, priority: int = 0,
+                 every: float | None = None) -> int:
+        if every is not None and every <= 0:
+            raise ValueError("every must be positive")
+        job_id = self.next_id
+        self.next_id += 1
+        self._insert(run_at, priority, job_id, name, every)
+        return job_id
+
+    def cancel(self, job_id: int) -> bool:
+        for i, entry in enumerate(self.queue):
+            if entry[3] == job_id:
+                del self.queue[i]
+                return True
+        return False
+
+    def pending(self) -> int:
+        return len(self.queue)
+
+    def run_until(self, t: float) -> list[tuple[float, str]]:
+        ran = []
+        while self.queue and self.queue[0][0] <= t:
+            run_at, prio, _, job_id, name, every = self.queue.pop(0)
+            ran.append((run_at, name))
+            if every is not None:
+                self._insert(run_at + every, prio, job_id, name, every)
+        return ran
 
 
 class JobScheduler:
@@ -166,7 +215,13 @@ def main() -> None:
         print(f"{tasks!r:<8} {n:>2}  {least_interval_sim(tasks, n):>3}  {least_interval(tasks, n):>7}"
               f"  {schedule_order(tasks, n)}")
 
-    js = JobScheduler()
+    for cls in (JobSchedulerSorted, JobScheduler):
+        print(f"--- {cls.__name__}")
+        demo_jobs(cls)
+
+
+def demo_jobs(cls) -> None:
+    js = cls()
     js.schedule("backup", 10)
     js.schedule("email", 5)
     js.schedule("report", 10, priority=-1)          # same time as backup, higher priority

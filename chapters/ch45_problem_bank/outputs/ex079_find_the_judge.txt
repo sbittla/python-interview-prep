@@ -1,0 +1,9 @@
+n=2 trust=[(1, 2)] -> judge 2
+n=3 trust=[(1, 3), (2, 3)] -> judge 3
+n=3 trust=[(1, 3), (2, 3), (3, 1)] -> judge -1
+n=1 trust=[] -> judge 1
+n=2 trust=[] -> judge -1
+n=4 trust=[(1, 3), (1, 4), (2, 3), (2, 4), (4, 3)] -> judge 3
+star of 100000 people -> judge 1
+brute force agrees: True
+minimal: 3

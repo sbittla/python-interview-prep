@@ -1,0 +1,6 @@
+rpm=60 tpm=600, sizes [300, 300, 200, 50] -> admitted at [0.0, 0.0, 20.0, 25.0]
+RPM-only limiter sends 250 tokens over the TPM limit
+rpm=2 (one request per 30 s): [0.0, 0.0, 30.0]
+reserve 500, actual 120, then 400: ([0.0, 0.0], 80.0)
+after a 429 with Retry-After 4, both workers wait: [4.0, 4.0]
+rejected at t=0: 601 tokens can never fit a 600-token bucket

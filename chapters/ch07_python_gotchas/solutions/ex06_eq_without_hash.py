@@ -22,9 +22,9 @@ Constraints
 
 Approach ladder
 ---------------
-1. Buggy  — `__eq__` only → `Point.__hash__ is None` → unhashable.
+1. Buggy  — `__eq__` only → `Point.__hash__ is None` → unhashable; the only fallback is pairwise `==`, O(n^2).
 2. Fixed  — add `__hash__` that hashes the SAME fields `__eq__` compares:
-   `hash((self.x, self.y))`. Equal objects must have equal hashes.
+   `hash((self.x, self.y))`. Equal objects must have equal hashes. O(n) average.
 3. Idiomatic — `@dataclass(frozen=True)` generates `__eq__` and `__hash__` together
    and blocks mutation (mutating a key after insertion would "lose" it in the set).
 

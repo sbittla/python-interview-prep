@@ -1,0 +1,10 @@
+rung 1 gather      : BadRequestError: all 6 answers lost
+rung 3 + fallback  : t=6.62572 peak=2 primary calls=12 coverage=0.833 degraded=True
+  Item(index=0, status='ok', text='answer(c0)', attempts=1, error=None)
+  Item(index=1, status='ok', text='answer(c1)', attempts=2, error=None)
+  Item(index=2, status='ok', text='answer(c2)', attempts=3, error=None)
+  Item(index=3, status='failed', text=None, attempts=1, error='BadRequestError')
+  Item(index=4, status='fallback', text='answer(c4)', attempts=3, error='ServerError')
+  Item(index=5, status='ok', text='answer(c5)', attempts=2, error=None)
+pass 1: ['ok', 'failed', 'ok', 'failed', 'ok', 'ok'] 0.667
+retry failed only: [(1, 'ok', None), (3, 'failed', 'BadRequestError')] 0.833

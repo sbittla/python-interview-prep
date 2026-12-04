@@ -1,0 +1,12 @@
+  1 eggs,                    2 floors -> 2 drops
+  2 eggs,                    6 floors -> 3 drops
+  3 eggs,                   14 floors -> 4 drops
+  2 eggs,                  100 floors -> 14 drops
+  1 eggs,                   50 floors -> 50 drops
+  5 eggs,                    0 floors -> 0 drops
+100 eggs,                10000 floors -> 14 drops
+  2 eggs,              1000000 floors -> 1414 drops
+ 64 eggs,  1000000000000000000 floors -> 60 drops
+brute force agrees f<=10: True
+memoised/tabulated agree f<=60: True
+minimal agrees: True

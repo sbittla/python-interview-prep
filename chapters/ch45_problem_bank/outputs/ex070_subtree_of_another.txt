@@ -1,0 +1,10 @@
+big=[3, 4, 5, 1, 2] small=[4, 1, 2] -> True
+big=[3, 4, 5, 1, 2, None, None, None, None, 0] small=[4, 1, 2] -> False
+big=[12] small=[2] -> False
+big=[1, 1] small=[1] -> True
+big=[] small=[] -> True
+big=[] small=[1] -> False
+big=[1, 2, 3] small=[] -> True
+big=[-1, -2, None, -3] small=[-2, -3] -> True
+deep chain of 10000, small [2, 0] -> True
+minimal: True

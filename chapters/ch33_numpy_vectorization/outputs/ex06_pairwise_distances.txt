@@ -7,7 +7,8 @@ broadcast == loop: True
 gram      == loop: True
 
 == numerical cancellation ==
-raw squared self-distance diagonal has non-zero/negative values: True
+raw squared self-distance diagonal is not all zero: True
+gram vs broadcast far from origin agree: False
 after centring, gram == broadcast: True
 self_distances diagonal: [0. 0. 0. 0.]
 

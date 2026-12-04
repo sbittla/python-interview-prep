@@ -31,8 +31,9 @@ Approach ladder
 1. Brute force — include/exclude recursion on index i ("take i again" or "move to i + 1"),
    no sorting, no pruning: explores every branch until the remainder goes negative.
 2. Optimal    — sorted candidates, start-index loop, `break` as soon as a candidate exceeds the
-   remainder. Worst case still exponential (about O(N^(T/m)) where m is the smallest candidate),
-   but the break cuts whole sibling ranges, not just one branch.
+   remainder. Worst case still exponential: depth <= T/m (m = smallest candidate), so
+   O(N^(T/m + 1)) nodes for N candidates and target T; O(T/m) extra space. The break
+   cuts whole sibling ranges, not just one branch.
 
 Follow-ups
 ----------

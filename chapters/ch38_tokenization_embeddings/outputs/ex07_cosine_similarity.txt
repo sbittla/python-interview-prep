@@ -11,4 +11,10 @@ after normalising rows, dot == cosine: True
 
 pairwise shape: (50, 40)  matches loops: True
 zero row gives zeros: True  range ok: True
-|a-b| = sqrt(2-2cos) for unit vectors: False
+|a-b| = sqrt(2-2cos) for unit vectors: True
+
+cosine(v, v) for v = [1, 1, 1]: 1.0000000000000002
+arccos of that: nan  clipped: 0.0
+axis=0 'normalised' row norms: [1.378, 0.316]
+no keepdims on a square matrix: [[0.6, 4.0], [0.2, 0.0]]  (silently wrong)
+query scaled x10: same ranking True, but scores > 0.8: 0 vs 3

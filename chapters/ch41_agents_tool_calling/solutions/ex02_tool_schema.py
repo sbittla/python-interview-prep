@@ -17,9 +17,11 @@ function signature and drifts out of date. Generate them from the Python functio
                     "additionalProperties": False}}
 
 Type mapping: ``str``->string, ``int``->integer, ``float``->number, ``bool``->boolean,
-``list[X]``->array with ``items``, ``dict``->object, ``Literal["a","b"]``->string enum,
-``X | None`` / ``Optional[X]`` -> schema of X (and the parameter is not required if it has a
-default). Parameter descriptions come from an ``Args:`` section in the docstring.
+``list[X]``->array with ``items`` (bare ``list``->array), ``dict``->object,
+``Literal["a","b"]``->string enum, ``X | None`` / ``Optional[X]`` ->
+``{"anyOf": [<schema of X>, {"type": "null"}]}`` (so the model may send ``null``; the parameter is
+still optional only if it has a default). Parameter descriptions come from an ``Args:`` section in
+the docstring.
 
 ``ToolRegistry`` registers functions (usable as a decorator), lists schemas sorted by name, and
 ``call(name, arguments)`` validates arguments against the schema (unknown tool, missing required,
@@ -64,7 +66,8 @@ import types
 import typing
 from typing import Any, Callable, Literal, Optional
 
-_PRIMITIVES = {str: "string", int: "integer", float: "number", bool: "boolean", dict: "object"}
+_PRIMITIVES = {str: "string", int: "integer", float: "number", bool: "boolean", dict: "object",
+               list: "array", type(None): "null"}
 
 
 class ToolError(Exception):
@@ -84,10 +87,7 @@ def type_to_schema(tp: Any) -> dict:
     if tp in _PRIMITIVES:
         return {"type": _PRIMITIVES[tp]}
     if origin in (typing.Union, types.UnionType):
-        non_none = [a for a in args if a is not type(None)]
-        if len(non_none) == 1:
-            return type_to_schema(non_none[0])
-        return {"anyOf": [type_to_schema(a) for a in non_none]}
+        return {"anyOf": [type_to_schema(a) for a in args]}  # NoneType -> {"type": "null"}
     if origin is Literal:
         base = _PRIMITIVES.get(type(args[0]), "string")
         return {"type": base, "enum": list(args)}
@@ -149,7 +149,9 @@ def matches_type(value: Any, schema: dict) -> bool:
     if "anyOf" in schema:
         return any(matches_type(value, s) for s in schema["anyOf"])
     kind = schema.get("type")
-    if kind == "string":
+    if kind == "null":
+        ok = value is None
+    elif kind == "string":
         ok = isinstance(value, str)
     elif kind == "boolean":
         ok = isinstance(value, bool)
@@ -166,6 +168,15 @@ def matches_type(value: Any, schema: dict) -> bool:
     if ok and "enum" in schema:
         ok = value in schema["enum"]
     return ok
+
+
+def describe(schema: dict) -> str:
+    """Short human-readable type for error messages: 'integer', "one of ['a', 'b']", ..."""
+    if "enum" in schema:
+        return f"one of {schema['enum']}"
+    if "anyOf" in schema:
+        return " or ".join(describe(s) for s in schema["anyOf"])
+    return schema.get("type", "any")
 
 
 class ToolRegistry:
@@ -188,6 +199,9 @@ class ToolRegistry:
     def validate(self, name: str, arguments: dict) -> None:
         if name not in self._tools:
             raise ToolNotFound(f"unknown tool {name!r}; available: {self.names()}")
+        if not isinstance(arguments, dict):
+            raise ToolArgumentError(f"{name}: arguments must be an object, got "
+                                    f"{type(arguments).__name__}")
         params = self._tools[name][1]["parameters"]
         missing = [p for p in params["required"] if p not in arguments]
         if missing:
@@ -198,7 +212,7 @@ class ToolRegistry:
         for arg, value in arguments.items():
             schema = params["properties"][arg]
             if not matches_type(value, schema):
-                want = schema.get("enum") or schema.get("type") or "anyOf"
+                want = describe(schema)
                 raise ToolArgumentError(f"{name}: argument {arg!r}={value!r} is not {want}")
 
     def call(self, name: str, arguments: dict) -> Any:
@@ -254,6 +268,8 @@ def main() -> None:
         ("get_weather", {"city": "Oslo", "unit": "kelvin"}),
         ("get_weather", {"city": "Oslo", "country": "NO"}),
         ("search_docs", {"query": "x", "tags": ["a"], "limit": True}),
+        ("search_docs", {"query": "x", "tags": ["a"], "limit": None}),
+        ("search_docs", {"query": "x", "tags": "a"}),
         ("send_email", {"to": "a@b.c"}),
     ]
     for name, args in cases:

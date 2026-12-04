@@ -1,0 +1,21 @@
+'unaffable'  wordpiece=['un', '##aff', '##able']  trie same: True
+             byte-fallback=['un', '##aff', '##able']  decodes back: True
+'playing'    wordpiece=['play', '##ing']  trie same: True
+             byte-fallback=['play', '##ing']  decodes back: True
+'players'    wordpiece=['player', '##s']  trie same: True
+             byte-fallback=['player', '##s']  decodes back: True
+'tokenizer'  wordpiece=['token', '##ize', '##r']  trie same: True
+             byte-fallback=['token', '##ize', '##r']  decodes back: True
+'unaffablé'  wordpiece=['[UNK]']  trie same: True
+             byte-fallback=['un', '##aff', '<0x61>', '##b', '<0x6C>', '<0xC3>', '<0xA9>']  decodes back: True
+'playé'      wordpiece=['[UNK]']  trie same: True
+             byte-fallback=['play', '<0xC3>', '<0xA9>']  decodes back: True
+''           wordpiece=[]  trie same: True
+             byte-fallback=[]  decodes back: True
+'abcd'       wordpiece=['ab', '##c', '##d']  trie same: True
+             byte-fallback=['ab', '##c', '##d']  decodes back: True
+
+'abcd' greedy pieces: ['ab', '##c', '##d']  but ['a', '##bcd'] is shorter
+tokenize unk:      ['the', 'player', '[UNK]', '[UNK]']
+tokenize fallback: ['the', 'player', 'un', '##aff', '<0x61>', '##b', '<0x6C>', '<0xC3>', '<0xA9>', '<0xF0>', '<0x9F>', '<0x99>', '<0x82>']
+word over max_chars: ['[UNK]']

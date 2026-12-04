@@ -1,0 +1,11 @@
+n=10 primes=[2, 3, 5] -> 12
+n=1 primes=[2, 7] -> 1
+n=12 primes=[2, 7, 13, 19] -> 32
+n=5 primes=[3] -> 81
+n=15 primes=[2, 3, 5] -> 24
+n=1690 primes=[2, 3, 5] -> 2123366400
+n=100000 with the first 100 primes -> 284445
+brute force agrees: True
+heap+seen agrees: True
+k pointers agree: True
+minimal: 12

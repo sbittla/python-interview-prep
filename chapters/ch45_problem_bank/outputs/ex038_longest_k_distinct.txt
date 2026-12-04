@@ -1,0 +1,11 @@
+k=2 seq='eceba': longest=3 leftmost window='ece'
+k=1 seq='aa': longest=2 leftmost window='aa'
+k=2 seq=[1, 2, 1, 2, 3, 3, 3]: longest=4 leftmost window=[1, 2, 1, 2]
+k=0 seq='abc': longest=0 leftmost window=''
+k=5 seq='abaccc': longest=6 leftmost window='abaccc'
+k=2 seq='': longest=0 leftmost window=''
+k=1 seq='aabbcc': longest=2 leftmost window='aa'
+two baskets over [3, 3, 3, 1, 2, 1, 1, 2, 3, 3, 4]: 5 fruits
+brute force agrees: True
+last-position variant agrees: True
+minimal version: 5

@@ -1,0 +1,8 @@
+[1, 2, 2, 3, 4, 4, 3] -> True
+[1, 2, 2, None, 3, None, 3] -> False
+[] -> True
+[7] -> True
+[1, 2, 2, 3, None, None, 3] -> True
+[1, 2, 3] -> False
+deep V (50000 per side) -> True
+minimal: True

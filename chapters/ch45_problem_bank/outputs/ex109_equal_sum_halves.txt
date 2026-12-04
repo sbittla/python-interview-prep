@@ -1,0 +1,11 @@
+[1, 5, 11, 5] -> True
+[1, 2, 3, 5] -> False
+[2, 2] -> True
+[7] -> False
+[3, 3, 2, 2, 2] -> True
+[3, 3, 2, 2, 2, 2] -> True
+<200 numbers, sum 20000> -> True
+<199 numbers, sum 199> -> False
+<200 numbers, sum 204> -> True
+all rungs agree on the small cases: True
+space_optimised agrees on the big cases: True

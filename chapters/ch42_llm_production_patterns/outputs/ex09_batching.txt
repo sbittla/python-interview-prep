@@ -1,0 +1,9 @@
+one at a time   {'r0': 2, 'r1': 10, 'r2': 12, 'r3': 14} {'steps': 14, 'mean_latency': 9.5, 'max_latency': 14, 'utilisation': 1.0}
+static B=2      {'r0': 2, 'r1': 8, 'r2': 10, 'r3': 10} {'steps': 10, 'mean_latency': 7.5, 'max_latency': 10, 'utilisation': 0.7}
+continuous B=2  {'r0': 2, 'r2': 4, 'r3': 6, 'r1': 8} {'steps': 8, 'mean_latency': 5.0, 'max_latency': 8, 'utilisation': 0.875}
+
+24 requests, 4 arriving per step, lengths cycling 3/30/5/8/2/12:
+  one at a time   {'steps': 240, 'mean_latency': 125.5, 'max_latency': 235, 'utilisation': 1.0}
+  static B=8      {'steps': 102, 'mean_latency': 52.5, 'max_latency': 97, 'utilisation': 0.294}
+  continuous B=8  {'steps': 43, 'mean_latency': 14.54, 'max_latency': 39, 'utilisation': 0.698}
+late arrival (idle gap): {'a': 2, 'b': 11}

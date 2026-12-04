@@ -30,13 +30,16 @@ Approach ladder
 ---------------
 1. Brute force — store (value, freq, last_used_tick) per key; on eviction scan all keys
    for min (freq, tick): O(1) get, O(n) evicting put.
-2. Improved   — a heap of (freq, tick, key) with lazy deletion: O(log n) per operation,
-   plus stale entries to clean up.
-3. Optimal    — `key -> (value, freq)` plus `freq -> OrderedDict of keys` (each bucket is
-   itself an LRU list) and a `min_freq` integer. Touching a key moves it from bucket f
+   Why move up: a full cache evicts on every new key, so puts are O(n).
+2. Improved   — a heap of (freq, tick, key) with lazy deletion: each touch pushes a new
+   entry; eviction pops stale entries until the top matches the key's live (freq, tick).
+   O(log H) per operation, where H (heap size) counts stale entries too.
+   Why move up: O(log H) not O(1), and the heap grows with every get unless you rebuild it.
+3. Optimal    — `key -> value`, `key -> freq`, `freq -> OrderedDict of keys` (each bucket
+   is itself an LRU list) and a `min_freq` integer. Touching a key moves it from bucket f
    to bucket f+1 in O(1); eviction pops the oldest key of bucket `min_freq` in O(1).
    `min_freq` only changes in two easy ways: it becomes 1 on insert of a new key, or
-   min_freq+1 when the last key of the min bucket is touched.
+   min_freq+1 when the last key of the min bucket is touched. O(capacity) space.
 
 Hints
 -----
@@ -52,6 +55,7 @@ Follow-ups
 """
 from __future__ import annotations
 
+import heapq
 from collections import OrderedDict, defaultdict
 from typing import Any, Hashable
 
@@ -85,6 +89,47 @@ class LFUCacheBrute:
             victim = min(self.entries, key=lambda k: (self.entries[k][1], self.entries[k][2]))
             del self.entries[victim]
         self.entries[key] = [value, 1, self.tick]
+
+
+class LFUCacheHeap:
+    """Rung 2: heap of (freq, tick, key) with lazy deletion. O(log H) per operation."""
+
+    def __init__(self, capacity: int) -> None:
+        self.capacity = capacity
+        self.tick = 0
+        self.entries: dict[Hashable, list] = {}     # key -> [value, freq, last_tick]
+        self.heap: list[tuple[int, int, Hashable]] = []
+
+    def _touch(self, key: Hashable) -> None:
+        self.tick += 1
+        e = self.entries[key]
+        e[1] += 1
+        e[2] = self.tick
+        heapq.heappush(self.heap, (e[1], e[2], key))
+
+    def get(self, key: Hashable) -> Any:
+        if key not in self.entries:
+            return -1
+        self._touch(key)
+        return self.entries[key][0]
+
+    def put(self, key: Hashable, value: Any) -> None:
+        if self.capacity == 0:
+            return
+        if key in self.entries:
+            self.entries[key][0] = value
+            self._touch(key)
+            return
+        if len(self.entries) == self.capacity:
+            while True:                              # skip stale heap entries
+                f, t, k = heapq.heappop(self.heap)
+                e = self.entries.get(k)
+                if e is not None and e[1] == f and e[2] == t:
+                    del self.entries[k]
+                    break
+        self.tick += 1
+        self.entries[key] = [value, 1, self.tick]
+        heapq.heappush(self.heap, (1, self.tick, key))
 
 
 class LFUCache:
@@ -141,7 +186,7 @@ class LFUCache:
 def main() -> None:
     ops = [("put", 1, 1), ("put", 2, 2), ("get", 1), ("put", 3, 3), ("get", 2),
            ("get", 3), ("put", 4, 4), ("get", 1), ("get", 3), ("get", 4)]
-    for cls in (LFUCacheBrute, LFUCache):
+    for cls in (LFUCacheBrute, LFUCacheHeap, LFUCache):
         c = cls(2)
         gets = []
         for op, *args in ops:

@@ -1,0 +1,10 @@
+sequential   : t=3 peak=1 -> {'ok': 3} (first 3 only)
+gather_all   : t=0 peak=6 -> raised BadRequestError at t=0 while 5 calls still ran
+fan_out k=1 : t=5 peak=1 -> {'BadRequestError': 1, 'ok': 5}
+fan_out k=2 : t=3 peak=2 -> {'BadRequestError': 1, 'ok': 5}
+fan_out k=4 : t=2 peak=4 -> {'BadRequestError': 1, 'ok': 5}
+fan_out k=10: t=1 peak=6 -> {'BadRequestError': 1, 'ok': 5}
+
+all failing  : {'ServerError': 6}
+empty input  : []
+cancelled child is a result: ['CancelledError', 'done']

@@ -25,17 +25,22 @@ Constraints
 
 Hints
 -----
-- ``np.linalg.solve`` uses an LU factorisation: O(n^3), more accurate than ``inv(A) @ b``.
+- ``np.linalg.solve`` uses an LU factorisation: O(n^3), cheaper and usually more accurate than
+  ``inv(A) @ b``.
 - ``np.linalg.cond(A)`` measures how much errors in b are amplified.
 - Design matrix ``[x, 1]`` then ``np.linalg.lstsq``.
 - Partial pivoting: at each column, swap the row with the largest |value| into the pivot position.
 
-Approach ladder
----------------
-1. Brute force — Cramer's rule with determinants: O(n! ) naive or O(n^4) with LU dets.
-2. Improved   — ``inv(A) @ b``: O(n^3) but ~2x the work and worse rounding error.
-3. Optimal    — ``solve`` (LU with partial pivoting) for square; ``lstsq`` (SVD/QR) for
-   over-determined or rank-deficient systems.
+Approach ladder (n x n system)
+------------------------------
+1. Brute force — Cramer's rule: n + 1 determinants. By cofactor expansion that is O(n!); with
+   LU-based determinants O(n^4). O(n^2) memory. Also numerically poor.
+2. Improved   — ``inv(A) @ b``: O(n^3), O(n^2) memory, but about 3x the flops of one LU solve
+   (LU ~ 2n^3/3; inverse ~ 2n^3) and larger rounding error. Why move up from 1: polynomial cost.
+3. Optimal    — ``np.linalg.solve`` (LAPACK LU with partial pivoting): ~2n^3/3 flops, O(n^2)
+   memory; ``lstsq`` (SVD) for over-determined or rank-deficient systems. Why move up from 2:
+   fewer flops and a smaller residual. ``gauss_solve`` writes rung 3 by hand: O(n^3) with the
+   inner elimination vectorised, so only O(n) Python iterations.
 
 Follow-ups
 ----------
@@ -49,9 +54,24 @@ import numpy as np
 
 def solve_system(A: np.ndarray, b: np.ndarray) -> np.ndarray:
     A = np.asarray(A, dtype=float)
+    if A.ndim != 2 or A.shape[0] != A.shape[1]:
+        raise ValueError(f"A must be square, got shape {A.shape}")
     if np.linalg.cond(A) > 1e12:
         raise ValueError("matrix is singular or ill-conditioned")
     return np.linalg.solve(A, np.asarray(b, dtype=float))
+
+
+def cramer_solve(A: np.ndarray, b: np.ndarray) -> np.ndarray:
+    A = np.asarray(A, dtype=float)
+    d = np.linalg.det(A)
+    if abs(d) < 1e-12:
+        raise ValueError("matrix is singular")
+    out = np.empty(len(b))
+    for i in range(len(b)):
+        Ai = A.copy()
+        Ai[:, i] = b
+        out[i] = np.linalg.det(Ai) / d
+    return out
 
 
 def fit_line(x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
@@ -90,6 +110,7 @@ def main() -> None:
     x = solve_system(A, b)
     print("x =", x, " residual ||Ax-b|| < 1e-12:", np.linalg.norm(A @ x - b) < 1e-12)
     print("inv(A) @ b agrees:", np.allclose(np.linalg.inv(A) @ b, x))
+    print("cramer agrees:", np.allclose(cramer_solve(A, b), x))
     print("gauss_solve agrees:", np.allclose(gauss_solve(A, b), x))
     print("det(A) =", round(float(np.linalg.det(A)), 4))
 

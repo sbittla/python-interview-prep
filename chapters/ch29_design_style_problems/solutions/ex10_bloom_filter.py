@@ -29,17 +29,28 @@ Constraints
 
 Approach ladder
 ---------------
-1. Exact set — `set()` of items: no false positives, but memory grows with item size
-   (tens of bytes per entry plus the items themselves).
-2. Single hash into a bit array — 1 bit-ish per item but high collision rate.
-3. k hashes into m bits — with m = -n ln p / (ln 2)^2 and k = (m/n) ln 2 the false
-   positive rate is about p. For p = 1% that is ~9.6 bits per item regardless of item size.
+1. Exact set — `set()` of items: no false positives, O(1) average add/lookup, but memory
+   grows with the items themselves (each entry is a hash-table slot plus the string
+   object). Why move up: a billion URLs do not fit in RAM; a tiny error rate is fine.
+2. One hash into m bits (k = 1) — O(1) add/lookup, m bits total. After n inserts the
+   false-positive rate is about 1 - e^(-n/m), so 1 % needs m ~ 100 n bits.
+   Why move up: about 10x more bits than k hashes need for the same rate.
+3. k hashes into m bits — add/lookup O(k), m bits total, independent of item size.
+   With independent, uniform hash positions the false-positive rate after n inserts is
+       p ~ (1 - e^(-k n / m)) ** k
+   (the usual approximation of (1 - (1 - 1/m) ** (k n)) ** k; both slightly
+   UNDERestimate the true rate, negligibly for large m). It is minimised at
+   k = (m / n) ln 2, and for a target p that gives m = -n ln p / (ln 2) ** 2:
+   about 9.6 bits per item for p = 1 %, 4.8 more bits per item for each further 10x.
+   Rounding k to an integer moves p slightly.
 
 Hints
 -----
+- `for_capacity`: m = ceil(-n ln p / (ln 2)**2), k = max(1, round((m / n) ln 2)).
 - Store bits in a `bytearray(ceil(m / 8))`; bit i lives in byte i >> 3, mask 1 << (i & 7).
 - Two 64-bit halves of one SHA-256 digest give h1 and h2 (force h2 odd so it is never 0).
-- Theoretical FP rate after n inserts: (1 - e^(-k n / m)) ** k.
+- `expected_fp_rate()` returns (1 - e^(-k n / m)) ** k with n = number of `add` calls
+  (adding a duplicate counts again, so it overestimates when duplicates are added).
 
 Follow-ups
 ----------

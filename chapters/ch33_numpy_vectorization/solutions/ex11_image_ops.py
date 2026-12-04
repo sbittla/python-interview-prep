@@ -28,12 +28,15 @@ Hints
 - ``g.reshape(H//2, 2, W//2, 2).mean(axis=(1, 3))``.
 - ``img.mean(axis=(0, 1))`` gives one mean per channel.
 
-Approach ladder
----------------
-1. Brute force — loop over pixels / blocks: O(HW) Python steps (~10^7 for a 4K image).
-2. Improved   — loops over channels or rows only, vectorised inside.
-3. Optimal    — whole-array ops: matmul over the channel axis, reshape-based pooling (a view, no
-   copy until the mean), axis tuples for per-channel stats.
+Approach ladder (avg_pool_2x2 on an H x W image; the other parts follow the same pattern)
+---------------------------------------------------------------------------------------
+1. Brute force — loop over 2x2 blocks: O(HW) time, O(HW/4) output, HW/4 Python iterations
+   (about 2.1 * 10^6 for a 3840 x 2160 frame).
+2. Improved   — loop over block rows only, vectorised inside: O(HW) time, H/2 Python iterations.
+   Why move up from 1: a factor W/2 fewer interpreted steps.
+3. Optimal    — ``g.reshape(H//2, 2, W//2, 2).mean(axis=(1, 3))``: O(HW) time, O(HW/4) output;
+   the reshape of the contiguous crop is a view. Why move up from 2: zero Python loops. Same idea:
+   ``img @ LUMA`` contracts the channel axis; ``mean(axis=(0, 1))`` gives per-channel stats.
 
 Follow-ups
 ----------
@@ -52,6 +55,8 @@ def to_grayscale(img: np.ndarray) -> np.ndarray:
 
 
 def adjust_brightness(img: np.ndarray, delta: int) -> np.ndarray:
+    # Clamp delta first: int16 + a Python int outside int16's range raises OverflowError (NumPy 2).
+    delta = int(np.clip(delta, -255, 255))
     return np.clip(img.astype(np.int16) + delta, 0, 255).astype(np.uint8)
 
 
@@ -61,6 +66,15 @@ def avg_pool_loop(gray):
     for i in range(H):
         for j in range(W):
             out[i, j] = gray[2 * i:2 * i + 2, 2 * j:2 * j + 2].mean()
+    return out
+
+
+def avg_pool_rows(gray):
+    H, W = gray.shape[0] // 2, gray.shape[1] // 2
+    out = np.empty((H, W))
+    for i in range(H):
+        pair = gray[2 * i:2 * i + 2, : 2 * W]            # (2, 2W)
+        out[i] = pair.reshape(2, W, 2).mean(axis=(0, 2))
     return out
 
 
@@ -74,7 +88,8 @@ def normalize_channels(img: np.ndarray) -> np.ndarray:
     x = img.astype(np.float32)
     mu = x.mean(axis=(0, 1), keepdims=True)
     sd = x.std(axis=(0, 1), keepdims=True)
-    return (x - mu) / np.where(sd == 0, 1.0, sd).astype(np.float32)
+    const = np.ptp(x, axis=(0, 1), keepdims=True) == 0          # exact constant-channel test
+    return np.where(const, np.float32(0), (x - mu) / np.where(const, np.float32(1), sd))
 
 
 def to_chw(img: np.ndarray) -> np.ndarray:
@@ -90,15 +105,21 @@ def main() -> None:
 
     print("\n== uint8 wrap-around ==")
     px = np.array([[[250, 10, 0]]], dtype=np.uint8)
-    print("px + 10 (wrong):", (px + np.uint8(10)).tolist())
+    print("px + 10 (wrong):", (px + 10).tolist(), "(NumPy 2 keeps uint8 and wraps)")
+    try:
+        px + 300
+    except OverflowError as e:
+        print("px + 300       : OverflowError:", e)
     print("adjust (right) :", adjust_brightness(px, 10).tolist())
     print("adjust -20     :", adjust_brightness(px, -20).tolist())
+    print("adjust +40000  :", adjust_brightness(px, 40_000).tolist())
 
     gray = to_grayscale(img)
     print("\ngray (5x6):\n", gray, sep="")
     pooled = avg_pool_2x2(gray)
     print("pooled (2x3), odd row cropped:\n", pooled, sep="")
-    print("pool loop agrees:", np.allclose(pooled, avg_pool_loop(gray)))
+    print("pool loop agrees:", np.allclose(pooled, avg_pool_loop(gray)),
+          " row loop agrees:", np.allclose(pooled, avg_pool_rows(gray)))
 
     norm = normalize_channels(img)
     print("\nnormalised dtype:", norm.dtype)

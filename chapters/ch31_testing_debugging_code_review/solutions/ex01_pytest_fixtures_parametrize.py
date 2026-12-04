@@ -132,8 +132,7 @@ def audit_log():
     """A yield fixture: code after ``yield`` is teardown and runs even if the test fails."""
     log: list[str] = ["setup"]
     yield log
-    log.append("teardown")
-    assert log[-1] == "teardown"
+    log.clear()  # teardown: release the resource (close a file, drop a temp table, ...)
 
 
 def test_yield_fixture_gives_fresh_state(audit_log):

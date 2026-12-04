@@ -1,0 +1,18 @@
+== cost of resending everything vs trimming (budget 90)
+  turn 1: full= 54 trimmed= 54 dropped_exchanges=0
+  turn 2: full= 94 trimmed= 77 dropped_exchanges=1
+  turn 3: full=134 trimmed= 77 dropped_exchanges=2
+  turn 4: full=174 trimmed= 77 dropped_exchanges=3
+  turn 5: full=214 trimmed= 77 dropped_exchanges=4
+  turn 6: full=254 trimmed= 77 dropped_exchanges=5
+  tokens sent over 6 turns: full=924 trimmed=439
+== last-N window (n=6) on a 4-turn conversation
+  roles=['tool', 'assistant', 'user', 'assistant', 'tool', 'assistant']
+  system prompt kept: False; orphans: ['c2']
+== exchange-aware trim (budget 80)
+  roles=['system', 'system', 'user', 'assistant', 'tool', 'assistant'] dropped=3 tokens=77
+  Summary of 3 earlier exchange(s); tools used: get_weather x3; last question: What is the weather in Cairo this week?
+  orphans: []; caller's list unchanged: True
+  budget 20 -> ValueError: system prompt + newest exchange exceed the budget
+== durable facts survive trimming
+  You are a travel assistant. Known facts: home_city=Oslo; units=celsius.

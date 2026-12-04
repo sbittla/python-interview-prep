@@ -7,5 +7,7 @@ nearest('laptop'): [('keyboard', 0.964), ('program', 0.94), ('printer', 0.935), 
 nearest('cooks'): [('buys', 0.985), ('salt', 0.918), ('they', 0.918), ('eat', 0.917)]
 
 same-category precision@4 over 20 nouns:
-  raw co-occurrence rows: 0.800
-  PPMI + SVD (k=12):      0.738
+  raw co-occurrence rows (113 dims): 0.800
+  PPMI rows (113 dims):              0.925
+  PPMI + SVD (k=12 dims):            0.738
+  PPMI + SVD (k=48 dims):            0.863

@@ -29,3 +29,20 @@ def test_already_solved(load):
     m = load("ex12_sudoku_solver")
     sol = m.solve(m.PUZZLE)
     assert m.solve(sol) == sol
+
+
+def test_consistent_givens_but_unsolvable(load):
+    m = load("ex12_sudoku_solver")
+    # Row 0 needs a 9 at (0, 8), but the same box already has a 9 at (1, 8): no conflict among
+    # the givens, yet no solution exists.
+    grid = ["12345678.", "........9"] + ["........."] * 7
+    assert m.solve(grid) is None
+    assert m.brute_force(grid) is None
+
+
+def test_mrv_makes_fewer_calls_than_reading_order(load):
+    m = load("ex12_sudoku_solver")
+    a, b = {}, {}
+    m.brute_force(m.PUZZLE, a)
+    m.solve(m.PUZZLE, b)
+    assert b["calls"] < a["calls"]

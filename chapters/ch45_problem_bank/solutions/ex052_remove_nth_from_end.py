@@ -112,7 +112,7 @@ def solve(head: ListNode | None, k: int) -> ListNode | None:
 
 
 # Minimal interview version
-def interview_version(head, k):
+def minimal(head, k):
     dummy = trail = ListNode(0, head)
     lead = head
     for _ in range(k):
@@ -126,6 +126,7 @@ def interview_version(head, k):
 def main() -> None:
     for values, k in [([1, 2, 3, 4, 5], 2), ([1], 1), ([1, 2], 2), ([1, 2], 1), ([9, 8, 7], 3)]:
         print(f"remove {k}-th from end of {values} -> {to_list(solve(build(values), k))}")
+    print(f"minimal: {to_list(minimal(build([1, 2, 3, 4, 5]), 5))}")
 
 
 if __name__ == "__main__":

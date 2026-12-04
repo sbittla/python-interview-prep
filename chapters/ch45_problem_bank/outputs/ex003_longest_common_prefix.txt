@@ -1,0 +1,10 @@
+['flower', 'flow', 'flight'] -> 'fl'
+['dog', 'racecar', 'car'] -> ''
+['interview'] -> 'interview'
+['ab', 'abc', 'abcd'] -> 'ab'
+['same', 'same'] -> 'same'
+['', 'abc'] -> ''
+[] -> ''
+['Ab', 'ab'] -> ''
+horizontal agrees: True
+minimal agrees: True

@@ -1,0 +1,9 @@
+[3, 9, 20, None, None, 15, 7] -> 2
+[2, None, 3, None, 4] -> 3
+[] -> 0
+[1] -> 1
+[1, 2] -> 2
+[1, 2, 3, 4, 5, None, None, 6] -> 2
+chain of 100000 nodes -> 100000
+shallow leaf beside a 50000-node chain -> 2
+minimal: 2

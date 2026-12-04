@@ -26,9 +26,11 @@ Hints
 Approach ladder
 ---------------
 1. Brute force — generate all 2^n index subsets, convert each to a sorted tuple, dedupe with a set.
-   O(n * 2^n) time and memory even when almost everything is a duplicate.
+   O(2^n * n log n) time even when almost everything is a duplicate; the set holds only the S
+   distinct subsets, O(n * S) memory.
 2. Optimal    — sort, then backtrack and skip equal siblings at the same depth. Duplicate subtrees
-   are never entered, so the work is proportional to the number of distinct subsets.
+   are never entered: every call is a distinct subset, so O(n * S) time for S distinct subsets
+   (O(n log n) sort + O(n) per copied subset), O(n) extra space.
 
 Follow-ups
 ----------

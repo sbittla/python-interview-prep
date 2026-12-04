@@ -1,0 +1,9 @@
+example       -> area 4
+diagonal 1s   -> area 1
+single 0      -> area 0
+empty         -> area 0
+empty row     -> area 0
+1 x 6 ones    -> area 1
+all ones 5x7  -> area 25
+300x300 patterned grid -> area 36
+all rungs agree on the small cases: True

@@ -30,6 +30,16 @@ Approach ladder
    are finished in one pass, so many duplicates become O(n). Hoare partition
    does fewer swaps than Lomuto.
 
+Wrong-but-tempting
+------------------
+- Hoare partition followed by recursing on (lo, p - 1) and (p + 1, hi) as in
+  Lomuto: Hoare does NOT put the pivot at index p, so a[p] is never sorted
+  into place (see wrong_hoare_split).
+- Pivot = first element with no randomisation: sorted input gives n levels of
+  recursion, O(n^2) time and a RecursionError for large n in CPython.
+- In the 3-way loop, advancing i after swapping with gt: the value that came
+  from the right is never examined.
+
 Follow-ups
 ----------
 - Quick sort is not stable. Why? Partition swaps jump elements past equals.
@@ -107,6 +117,16 @@ def quick_sort_hoare(a: list, lo: int = 0, hi: int | None = None) -> None:
         quick_sort_hoare(a, p + 1, hi)
 
 
+def wrong_hoare_split(a: list, lo: int = 0, hi: int | None = None) -> None:
+    """Wrong-but-tempting: Lomuto-style recursion bounds after a Hoare partition."""
+    if hi is None:
+        hi = len(a) - 1
+    if lo < hi:
+        p = partition_hoare(a, lo, hi)
+        wrong_hoare_split(a, lo, p - 1)      # bug: a[p] is not the pivot's final slot
+        wrong_hoare_split(a, p + 1, hi)
+
+
 def partition_3way(a: list, lo: int, hi: int, pivot) -> tuple[int, int]:
     """Dutch national flag. Afterwards a[lo:lt] < pivot, a[lt:gt+1] == pivot, a[gt+1:hi+1] > pivot.
     Invariant: a[lo:lt] < p, a[lt:i] == p, a[i:gt+1] unknown, a[gt+1:hi+1] > p."""
@@ -170,6 +190,8 @@ def main() -> None:
     print("3-way  :", solve(sample))
     print("naive  :", naive_quick_sort(sample))
     print("all agree with sorted():", x == y == solve(sample) == sorted(sample))
+    w = [2, 3, 1]; wrong_hoare_split(w)
+    print("wrong_hoare_split([2, 3, 1]):", w)
     print("sort colours:", sort_colors([2, 0, 2, 1, 1, 0]))
     print("all equal:", solve([7] * 6), " empty:", solve([]), " one:", solve([4]))
     big_sorted = list(range(3000))

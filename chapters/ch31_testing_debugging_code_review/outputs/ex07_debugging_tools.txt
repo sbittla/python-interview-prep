@@ -1,0 +1,22 @@
+1. logging at DEBUG shows where stock goes negative:
+   DEBUG inventory: order 0: pen -2 -> 3 left
+   DEBUG inventory: order 1: ink -1 -> 1 left
+   DEBUG inventory: order 2: pen +1 -> 4 left
+   DEBUG inventory: order 3: ink -2 -> -1 left
+   DEBUG inventory: order 4: pen -3 -> 1 left
+   at WARNING the same run logs 0 lines
+2. the fix rejects the bad order:
+   ValueError: order 3: only 1 ink left, cannot sell 2
+   valid orders: {'pen': 4, 'ink': 1}
+3. scripted pdb session on _mean_of_evens([1, 2, 3, 4]):
+   > ex07_debugging_tools.py(142)_mean_of_evens()
+   -> evens = [x for x in xs if x % 2 == 0]
+   (Pdb) > ex07_debugging_tools.py(143)_mean_of_evens()
+   -> total = sum(evens)
+   (Pdb) > ex07_debugging_tools.py(144)_mean_of_evens()
+   -> return total / len(xs)                           # BUG: should divide by len(evens)
+   (Pdb) ([2, 4], 6)
+   (Pdb) (4, 2)
+   (Pdb)
+4. breakpoint() with a recording hook:
+   5 stops; first negative stock at order 3: ink qty 2 -> {'pen': 4, 'ink': -1}

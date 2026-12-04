@@ -1,0 +1,14 @@
+warmup_cosine(2, 6): [0.5, 1.0, 0.854, 0.5, 0.146, 0.0]
+step_decay every 10: [0.1, 0.1, 0.05, 0.025, 0.0125]
+pre-clip global norm = 5.0010
+clip by norm : [[0.5999, 0.02], [[0.7998]]] norm=1.0000 cos to original=1.0000
+clip by value: [[1.0, 0.1], [[1.0]]] norm=1.4177 cos to original=0.9887
+norm already below max is untouched: True
+f(w)=w^4/4 from w0=5, lr=0.1, 200 steps:
+  no clipping      -> w = inf
+  clip norm to 1.0 -> w = 0.1727
+mini-batch SGD (batch 8, 600 steps), mean over 20 seeds of max |theta - closed form|:
+  constant 0.1                     0.0951
+  constant 0.01                    0.0276
+  step decay 0.1, x0.5 every 100   0.0178
+  warmup 20 + cosine from 0.1      0.0254

@@ -32,7 +32,6 @@ Constraints
 - 1 <= capacity <= 10**5; get and put must each be O(1) average time.
 - Keys are hashable; values are arbitrary.
 
-
 Hints
 -----
 - Sentinel `head` and `tail` nodes remove every "is the list empty?" special case.
@@ -43,7 +42,8 @@ Follow-ups
 ----------
 - Make it thread-safe (one `threading.Lock` around each public method).
 - Add a per-entry TTL (store expiry time in the node; treat expired as absent).
-- What does `functools.lru_cache` use internally? (A dict + circular doubly linked list.)
+- What does `functools.lru_cache` use internally? (In CPython: a dict whose values are
+  nodes of a circular doubly linked list, the same design as rung 4.)
 """
 from __future__ import annotations
 
@@ -67,8 +67,8 @@ class LRUCacheBrute:
         raise NotImplementedError("TODO")
 
 
-class LRUCacheOrdered:
-    """Production version: OrderedDict keeps insertion order and can move keys in O(1)."""
+class LRUCacheTicks:
+    """Rung 2: dict + last-used tick. O(1) get; an evicting put scans for the min tick, O(n)."""
 
     def __init__(self, capacity: int) -> None:
         raise NotImplementedError("TODO")
@@ -83,15 +83,35 @@ class LRUCacheOrdered:
         raise NotImplementedError("TODO")
 
 
+class LRUCacheOrdered:
+    """Rung 3 (production): OrderedDict.move_to_end / popitem(last=False) are O(1)."""
+
+    def __init__(self, capacity: int) -> None:
+        raise NotImplementedError("TODO")
+
+    def get(self, key: Hashable) -> Any:
+        raise NotImplementedError("TODO")
+
+    def put(self, key: Hashable, value: Any) -> None:
+        raise NotImplementedError("TODO")
+
+    def keys_lru_to_mru(self) -> list[Hashable]:
+        raise NotImplementedError("TODO")
+
+
+# provided
 class _Node:
     __slots__ = ("key", "value", "prev", "next")
 
     def __init__(self, key: Hashable = None, value: Any = None) -> None:
-        raise NotImplementedError("TODO")
+        self.key = key
+        self.value = value
+        self.prev: _Node | None = None
+        self.next: _Node | None = None
 
 
 class LRUCache:
-    """Interview version: dict[key] -> node; list order head(LRU) ... tail(MRU)."""
+    """Rung 4 (interview): dict[key] -> node; list order head(LRU) ... tail(MRU)."""
 
     def __init__(self, capacity: int) -> None:
         raise NotImplementedError("TODO")
@@ -121,7 +141,7 @@ class LRUCache:
 def main() -> None:
     script = [("put", 1, "a"), ("put", 2, "b"), ("get", 1), ("put", 3, "c"),
               ("get", 2), ("put", 1, "A"), ("put", 4, "d"), ("get", 3), ("get", 1), ("get", 4)]
-    for cls in (LRUCacheBrute, LRUCacheOrdered, LRUCache):
+    for cls in (LRUCacheBrute, LRUCacheTicks, LRUCacheOrdered, LRUCache):
         cache = cls(2)
         results = []
         for op, *args in script:

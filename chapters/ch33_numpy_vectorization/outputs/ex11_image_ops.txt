@@ -7,9 +7,11 @@ red channel:
  [177 250  51  36  86  94]]
 
 == uint8 wrap-around ==
-px + 10 (wrong): [[[4, 20, 10]]]
+px + 10 (wrong): [[[4, 20, 10]]] (NumPy 2 keeps uint8 and wraps)
+px + 300       : OverflowError: Python integer 300 out of bounds for uint8
 adjust (right) : [[[255, 20, 10]]]
 adjust -20     : [[[230, 0, 0]]]
+adjust +40000  : [[[255, 255, 255]]]
 
 gray (5x6):
 [[150.366  48.058 100.193  67.365 165.938 122.161]
@@ -20,7 +22,7 @@ gray (5x6):
 pooled (2x3), odd row cropped:
 [[135.3582 135.029  115.91  ]
  [108.5425 137.051  126.2927]]
-pool loop agrees: True
+pool loop agrees: True  row loop agrees: True
 
 normalised dtype: float32
 per-channel mean: [0. 0. 0.]

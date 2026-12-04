@@ -10,7 +10,7 @@ Build a random-forest classifier on top of a Gini decision tree.
 - ``fit_tree(X, y, max_depth, max_features, rng)`` — a Gini tree where, at every node, only a
   random subset of ``max_features`` features (without replacement) is considered;
 - ``fit_forest(X, y, n_trees, max_depth, max_features, seed)`` → list of (tree, oob_mask);
-- ``predict_forest(forest, X)`` — majority vote (ties → smallest label);
+- ``predict_forest(forest, X)`` — majority vote over integer labels 0..C−1 (ties → smallest label);
 - ``oob_accuracy(forest, X, y)`` — each sample is scored only by trees whose bootstrap did not
   contain it.
 
@@ -30,13 +30,22 @@ Approach ladder
 2. Bagging — average B trees trained on bootstrap resamples: the variance of an average of B
    identically distributed predictors with pairwise correlation ρ is ρσ² + (1−ρ)σ²/B.
 3. Random forest — also subsample features at each split (typically √d) to lower ρ, which bagging
-   alone cannot reduce. Cost: O(B · d_sub · n log n · depth) to train, trivially parallel.
+   alone cannot reduce. Why move up: bagging trees all pick the same strong features, so their
+   errors stay correlated. Training: B trees × O(depth · m · n log n) with m = max_features
+   (trivially parallel); inference O(B · depth) per example; memory O(B · nodes).
 
 Hints
 -----
 - A bootstrap sample of size n contains on average 1 − (1 − 1/n)ⁿ ≈ 63.2% distinct points;
   the remaining ≈36.8% are "out of bag" and give a free validation estimate.
 - Reuse the sorted-sweep Gini split from Exercise 06 restricted to the sampled features.
+
+Wrong-but-tempting
+------------------
+- Sampling the feature subset once per *tree* instead of once per *split*.
+- Reporting OOB accuracy computed with all trees (including those that saw the sample).
+- Expecting more trees to overfit: adding trees only reduces variance; depth and max_features
+  control the bias.
 
 Follow-ups
 ----------
@@ -67,6 +76,8 @@ def _gini_counts(counts: np.ndarray) -> np.ndarray:
 
 def _best_split(X, y, features, n_classes):
     n = len(y)
+    if n < 2:
+        return None
     best = None
     onehot = np.eye(n_classes)
     parent = _gini_counts(np.bincount(y, minlength=n_classes)[None, :].astype(float))[0]
@@ -117,32 +128,37 @@ def predict_tree(tree, X):
 
 
 def fit_forest(X, y, n_trees=25, max_depth=8, max_features=2, seed=0):
+    if not 1 <= max_features <= X.shape[1]:
+        raise ValueError(f"max_features must be in [1, {X.shape[1]}]")
     rng = np.random.default_rng(seed)
+    n_classes = int(y.max()) + 1
     forest = []
     for _ in range(n_trees):
         idx = bootstrap_indices(len(y), rng)
         oob = np.ones(len(y), dtype=bool)
         oob[idx] = False
-        forest.append((fit_tree(X[idx], y[idx], max_depth, max_features, rng), oob))
+        forest.append((fit_tree(X[idx], y[idx], max_depth, max_features, rng, n_classes=n_classes), oob))
     return forest
+
+
+def _vote_counts(votes: np.ndarray, n_classes: int) -> np.ndarray:
+    """votes (B, n) of labels -> (n, C) counts."""
+    return np.stack([(votes == c).sum(axis=0) for c in range(n_classes)], axis=1)
 
 
 def predict_forest(forest, X):
     votes = np.stack([predict_tree(t, X) for t, _ in forest])      # (B, n)
-    ones = votes.sum(axis=0)
-    return (ones * 2 > len(forest)).astype(int)                    # tie -> 0 (smaller label)
+    return _vote_counts(votes, int(votes.max()) + 1).argmax(axis=1)  # argmax: tie -> smallest label
 
 
 def oob_accuracy(forest, X, y):
-    ones = np.zeros(len(y))
-    n_votes = np.zeros(len(y))
+    """Accuracy over samples that are out-of-bag for at least one tree (others are skipped)."""
+    counts = np.zeros((len(y), int(y.max()) + 1))
     for tree, oob in forest:
         if oob.any():
-            ones[oob] += predict_tree(tree, X[oob])
-            n_votes[oob] += 1
-    scored = n_votes > 0
-    pred = (ones[scored] * 2 > n_votes[scored]).astype(int)
-    return float(np.mean(pred == y[scored]))
+            counts[np.flatnonzero(oob), predict_tree(tree, X[oob])] += 1
+    scored = counts.sum(axis=1) > 0
+    return float(np.mean(counts[scored].argmax(axis=1) == y[scored]))
 
 
 def main() -> None:

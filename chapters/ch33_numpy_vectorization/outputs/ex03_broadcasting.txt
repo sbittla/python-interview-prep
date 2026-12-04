@@ -17,11 +17,14 @@
  [ 1.2247  1.2247  0.    ]]
 column means: [0. 0. 0.]
 column stds : [1. 1. 0.]
+std of a 0.1 column is not 0: True
+naive 'std == 0' guard, column 0: [-1. -1. -1.]
+ptp guard, column 0             : [0. 0. 0.]
 
 == outer_op ==
-add [[11, 21], [12, 22], [13, 23]] loop agrees: True
-multiply [[10, 20], [20, 40], [30, 60]] loop agrees: True
-maximum [[10, 20], [10, 20], [10, 20]] loop agrees: True
+add [[11, 21], [12, 22], [13, 23]] loop and tile agree: True
+multiply [[10, 20], [20, 40], [30, 60]] loop and tile agree: True
+maximum [[10, 20], [10, 20], [10, 20]] loop and tile agree: True
 times table 1..5:
 [[ 1  2  3  4  5]
  [ 2  4  6  8 10]

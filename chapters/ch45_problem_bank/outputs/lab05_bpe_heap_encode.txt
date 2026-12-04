@@ -1,0 +1,10 @@
+'abcc'   -> ['abc', 'c']
+'aaaa'   -> ['aaaa']
+'aaa'    -> ['aa', 'a']
+''       -> []
+'xyz'    -> ['x', 'y', 'z']
+'lower'  -> ['lower']
+duplicate merge keeps first rank: ['a', 'bc']
+40001-char word -> 5001 symbols, first='abababab', last='c'
+brute force agrees: True
+minimal agrees: True

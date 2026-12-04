@@ -1,0 +1,9 @@
+keys 1..5, target 3.7 -> 4
+keys 1..5, target 3.5 -> 3
+keys 1..5, target 4 -> 4
+keys 1..5, target -100 -> 1
+keys 1..5, target 100 -> 5
+keys 1..5, target 1.5 -> 1
+keys 1..5, target 4.5 -> 4
+sorted-insert chain of 10000 keys, target 7777.3 -> 7778
+minimal: 2

@@ -1,0 +1,8 @@
+[1, 2] [-2, -1] [-1, 2] [0, 2] target=0 -> 2
+[0] [0] [0] [0] target=0 -> 1
+[1, 1] [1] [1] [1] target=4 -> 2
+[0, 0] [0, 0] [0, 0] [0, 0] target=0 -> 16
+[] [1] [1] [1] target=0 -> 0
+brute force agrees: True
+minimal agrees: True
+four lists of 200 values in [-50, 50]: 10209040 zero-sum quadruples

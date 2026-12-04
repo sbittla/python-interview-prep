@@ -24,10 +24,10 @@ Constraints
 
 Approach ladder
 ---------------
-1. Buggy  — `==` on floats; float arithmetic for money.
+1. Buggy  — `==` on floats; float arithmetic for money. O(n), wrong answers.
 2. Fixed  — compare with `math.isclose(a, b, abs_tol=1e-9)` (always give abs_tol
    when the expected value may be 0); do money in `decimal.Decimal` built from
-   STRINGS (Decimal(0.1) inherits the float error) — or in integer cents.
+   STRINGS (Decimal(0.1) inherits the float error) — or in integer cents. Both O(n).
 
 Follow-ups
 ----------

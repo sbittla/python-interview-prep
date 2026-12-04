@@ -24,12 +24,14 @@ Hints
 -----
 - ``itertools.islice(it, n)`` stops after n items; never call ``list()`` on an infinite generator.
 - For primes, keep the primes found so far and test candidates only against primes p with p*p <= n.
+  ``(p for p in found if p * p <= n)`` filters but does not stop early; ``takewhile`` does.
 
 Approach ladder
 ---------------
 1. Return a list of the first N values — caller must know N up front.
 2. Generator with trial division by all smaller numbers — lazy, O(n) per candidate.
-3. Trial division only by known primes up to sqrt(candidate) — O(sqrt(n)/log n) per candidate.
+3. Trial division only by known primes up to sqrt(candidate) — O(sqrt(n)/log n) per candidate,
+   provided the loop stops at sqrt(n) (``takewhile``), not merely filters.
    (An incremental sieve with a dict of composites is the next rung; see follow-ups.)
 
 Follow-ups
@@ -39,7 +41,7 @@ Follow-ups
 """
 from __future__ import annotations
 
-from itertools import count, islice
+from itertools import count, islice, takewhile
 
 
 def fibonacci():
@@ -52,7 +54,9 @@ def fibonacci():
 def primes():
     found: list[int] = []
     for n in count(2):
-        if all(n % p for p in found if p * p <= n):
+        # takewhile STOPS at the first p with p*p > n; a comprehension `if` would only
+        # filter, still scanning every prime found so far.
+        if all(n % p for p in takewhile(lambda p: p * p <= n, found)):
             found.append(n)
             yield n
 

@@ -14,3 +14,18 @@ def test_matches_brute_force(load, cands, target):
     got = m.solve(cands, target)
     assert got == m.brute_force(cands, target)
     assert all(sum(c) == target for c in got)
+
+
+def test_random_against_brute_force(load):
+    import random
+    m = load("ex06_combination_sum")
+    rng = random.Random(18)
+    for _ in range(60):
+        cands = rng.sample(range(2, 15), rng.randint(1, 5))
+        snapshot = cands[:]
+        target = rng.randint(1, 25)
+        got = m.solve(cands, target)
+        assert cands == snapshot                       # input not sorted in place
+        assert got == m.brute_force(cands, target), (cands, target)
+        assert all(c == sorted(c) for c in got)
+        assert len({tuple(c) for c in got}) == len(got)

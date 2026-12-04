@@ -1,0 +1,137 @@
+"""
+Exercise 04 — Token Budgeting and Truncation Strategies           [Tier: ★ Core]
+Chapter 38 · Pattern: budget allocation / greedy packing · Target time: 25 min
+
+Problem
+-------
+An LLM call has a fixed context window. You must fit the prompt *and* leave room for the
+answer. Using a simple deterministic token counter (``count_tokens``: words and
+punctuation marks — a stand-in for a real tokenizer), implement:
+
+- ``truncate(tokens, budget, strategy)`` with strategies
+  ``"head"`` (keep the first ``budget`` tokens), ``"tail"`` (keep the last ``budget``) and
+  ``"middle"`` (middle-out: keep the start and the end, replace the middle with a single
+  ``"…"`` marker token; the marker counts toward the budget).
+- ``fit_messages(messages, context_window, reserve_for_output)``: messages are
+  ``(role, text)`` pairs. Always keep the first message if its role is ``"system"``; then
+  keep the most recent messages that still fit, dropping the oldest turns first. Each
+  message costs ``count_tokens(text) + 4`` (per-message formatting overhead). Return the
+  kept messages in original order. Raise ``ValueError`` if even the system message plus
+  the latest message cannot fit.
+
+Examples
+--------
+>>> truncate(list("abcdefgh"), 5, "middle")
+['a', 'b', '…', 'g', 'h']
+>>> truncate(list("abcdefgh"), 3, "tail")
+['f', 'g', 'h']
+
+Constraints
+-----------
+- ``budget >= 0``; when ``len(tokens) <= budget`` return the tokens unchanged.
+- Middle-out with ``budget == 1`` returns just the marker.
+
+Hints
+-----
+- Middle-out: after the marker you have ``budget - 1`` slots; give the head the extra one
+  when it is odd: ``head = (budget - 1 + 1) // 2``.
+- Walk the conversation backwards, accumulating cost, and stop at the first message that
+  does not fit (do not skip over it — that would create a hole in the dialogue).
+
+Approach ladder
+---------------
+Rungs to implement (complexities and reasoning: see the manuscript / solutions):
+- Brute force: ``fit_messages_naive``
+- Optimal: ``fit_messages``
+
+Edge cases
+----------
+- ``budget == 0`` / ``len(tokens) == budget`` / ``len(tokens) < budget``.
+- ``middle`` with budget 1 (marker only) and budget 2 (head 1 + marker, tail 0).
+- No system message; only a system message; system alone over budget -> ``ValueError``.
+- ``reserve_for_output >= context_window`` -> nothing fits -> ``ValueError``.
+- Token counts are tokenizer-specific: always count with the *target model's* tokenizer.
+
+Wrong but tempting
+------------------
+- Truncating characters (``text[:budget]``) instead of tokens.
+- Forgetting ``reserve_for_output``: the prompt fits but the answer is cut off.
+- Skipping a long middle turn and keeping older ones: the model sees a reply to a
+  question it never saw.
+
+Follow-ups
+----------
+- Which strategy for a long log file? (Tail — errors are at the end.) For a contract?
+  (Head + retrieval.) For a stack trace? (Middle-out — the top and the root cause matter.)
+- Summarise dropped turns instead of discarding them ("conversation memory").
+"""
+from __future__ import annotations
+
+import re
+
+MARKER = "…"
+PER_MESSAGE_OVERHEAD = 4
+
+
+def count_tokens(text: str) -> int:
+    return len(re.findall(r"\w+|[^\w\s]", text))
+
+
+def truncate(tokens: list[str], budget: int, strategy: str = "head") -> list[str]:
+    raise NotImplementedError("TODO")
+
+
+def message_cost(text: str) -> int:
+    return count_tokens(text) + PER_MESSAGE_OVERHEAD
+
+
+def fit_messages(messages: list[tuple[str, str]], context_window: int,
+                 reserve_for_output: int) -> list[tuple[str, str]]:
+    raise NotImplementedError("TODO")
+
+
+def fit_messages_naive(messages: list[tuple[str, str]], context_window: int,
+                       reserve_for_output: int) -> list[tuple[str, str]]:
+    """Rung 1: drop the oldest non-system turn and recount everything: O(n^2)."""
+    raise NotImplementedError("TODO")
+
+
+def main() -> None:
+    tokens = re.findall(r"\w+|[^\w\s]", "Traceback: file a.py line 1 in main ; file b.py line 9 in helper ; ValueError: bad input")
+    print(f"tokens ({len(tokens)}): {' '.join(tokens)}")
+    for strategy in ["head", "tail", "middle"]:
+        print(f"  {strategy:6s} budget=9: {' '.join(truncate(tokens, 9, strategy))}")
+    print(f"  middle budget=1: {truncate(tokens, 1, 'middle')}  budget=0: {truncate(tokens, 0, 'middle')}")
+
+    chat = [
+        ("system", "You are a concise assistant for a bike shop."),
+        ("user", "Do you sell helmets?"),
+        ("assistant", "Yes, we stock road and mountain helmets in three sizes."),
+        ("user", "What sizes exactly, and what do they cost?"),
+        ("assistant", "Small, medium and large; all cost 59 euros."),
+        ("user", "Can I return one if it does not fit?"),
+    ]
+    print("\nmessage costs:", [message_cost(t) for _, t in chat])
+    for window in [120, 60, 45]:
+        kept = fit_messages(chat, window, reserve_for_output=16)
+        used = sum(message_cost(t) for _, t in kept)
+        print(f"window={window:3d} reserve=16 -> kept {len(kept)} msgs, {used} tokens: "
+              f"{[r[0] + ':' + str(i) for i, r in enumerate(chat) if r in kept]}")
+    for window in [40, 20]:
+        try:
+            fit_messages(chat, window, reserve_for_output=16)
+        except ValueError as e:
+            print(f"window={window:3d} -> ValueError: {e}")
+
+    def outcome(fn, w):
+        try:
+            return fn(chat, w, 16)
+        except ValueError:
+            return "ValueError"
+    same = all(outcome(fit_messages, w) == outcome(fit_messages_naive, w) for w in range(0, 140))
+    print(f"naive O(n^2) rung agrees for every window 0..139: {same}")
+    print(f"middle budget=2: {truncate(list('abcdefgh'), 2, 'middle')}")
+
+
+if __name__ == "__main__":
+    main()

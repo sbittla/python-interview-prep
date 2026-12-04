@@ -1,0 +1,12 @@
+         1 -> A       -> 1
+        26 -> Z       -> 26
+        27 -> AA      -> 27
+        28 -> AB      -> 28
+        52 -> AZ      -> 52
+       701 -> ZY      -> 701
+       702 -> ZZ      -> 702
+       703 -> AAA     -> 703
+     18278 -> ZZZ     -> 18278
+2147483647 -> FXSHRXW -> 2147483647
+brute force agrees up to 1000: True
+minimal version: XFD

@@ -115,7 +115,7 @@ def solve(head: ListNode | None, k: int) -> ListNode | None:
 
 
 # Minimal interview version
-def interview_version(head, k):
+def minimal(head, k):
     dummy = gp = ListNode(0, head)
     while True:
         kth = gp
@@ -133,6 +133,7 @@ def main() -> None:
     for values, k in [([1, 2, 3, 4, 5], 2), ([1, 2, 3, 4, 5], 3), ([1, 2, 3], 1),
                       ([1, 2, 3], 3), ([1, 2], 5), ([], 2), ([1, 2, 3, 4, 5, 6], 2)]:
         print(f"k={k} {values} -> {to_list(solve(build(values), k))}")
+    print(f"minimal: {to_list(minimal(build([1, 2, 3, 4, 5, 6, 7]), 3))}")
 
 
 if __name__ == "__main__":

@@ -6,9 +6,9 @@ Problem
 -------
 There are ``n`` courses 0..n-1. ``prereqs`` holds pairs (course, before) meaning
 ``before`` must be taken before ``course``. ``solve(n, prereqs)`` returns an order in
-which all courses can be taken, or [] if impossible (a cycle). Use Kahn's algorithm,
-seeding and appending zero-in-degree nodes in increasing node order (a FIFO queue), so
-the output is deterministic. ``can_finish`` returns a bool. ``topo_dfs`` returns a
+which all courses can be taken, or [] if impossible (a cycle). Use Kahn's algorithm
+with a FIFO queue seeded in increasing node order; later nodes join the queue in the order
+their in-degree reaches 0 (edges scanned in input order), so the output is deterministic. ``can_finish`` returns a bool. ``topo_dfs`` returns a
 valid order using DFS post-order.
 
 Examples
@@ -27,7 +27,8 @@ Approach ladder
 1. Brute force — repeatedly scan all remaining courses for one whose prerequisites are
    all taken; take it. O(V * (V + E)). If a scan finds nothing, there is a cycle.
 2. Improved   — DFS post-order (three-colour, so cycles are detected) and reverse:
-   O(V + E). Correct, but recursion depth can hit the limit, and order is less intuitive.
+   O(V + E). Correct, but a chain of V courses recurses V deep (CPython's default limit
+   is 1,000 frames; this file raises it to 10,000 inside topo_dfs and restores it).
 3. Optimal    — Kahn's algorithm: compute in-degrees, queue every 0-in-degree node, pop,
    "remove" its out-edges by decrementing in-degrees, enqueue nodes that reach 0.
    O(V + E), iterative, and the cycle test is free: popped count < n.
@@ -42,7 +43,8 @@ Hints
 Follow-ups
 ----------
 - Minimum number of semesters (parallel courses) = number of Kahn layers.
-- Alien dictionary (Ex 18): build edges from adjacent word pairs, then topo sort.
+- Alien dictionary: an edge from the first differing letter of each adjacent word pair,
+  then topo sort (watch for a word followed by its own prefix: invalid).
 - Build systems, package installation, spreadsheet recalculation.
 """
 from __future__ import annotations
@@ -76,7 +78,6 @@ def topo_dfs(n: int, prereqs: list[tuple[int, int]]) -> list[int]:
         adj[before].append(course)
     state = [0] * n                      # 0 white, 1 gray, 2 black
     post: list[int] = []
-    sys.setrecursionlimit(max(10_000, sys.getrecursionlimit()))
 
     def dfs(u: int) -> bool:
         state[u] = 1
@@ -89,9 +90,14 @@ def topo_dfs(n: int, prereqs: list[tuple[int, int]]) -> list[int]:
         post.append(u)                   # all descendants are already in post
         return True
 
-    for u in range(n):
-        if state[u] == 0 and not dfs(u):
-            return []
+    old_limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(max(10_000, old_limit))   # n <= 2000 courses deep
+    try:
+        for u in range(n):
+            if state[u] == 0 and not dfs(u):
+                return []
+    finally:
+        sys.setrecursionlimit(old_limit)
     return post[::-1]
 
 

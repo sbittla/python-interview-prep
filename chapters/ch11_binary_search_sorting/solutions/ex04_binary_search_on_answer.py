@@ -30,10 +30,13 @@ Constraints
 Approach ladder
 ---------------
 1. Brute force — try k = 1, 2, 3, ... until feasible. O(max(piles) * n).
-2. Improved   — notice feasible(k) is monotonic: if k works, every k' > k
-   works. So the answers look like F F F F T T T T over k.
-3. Optimal    — binary search the first True over [1, max(piles)].
-   O(n log max(piles)). The search range is the answer space, not the array.
+2. Improved   — start the scan at the provable lower bound ceil(sum / h)
+   (no slower rate can finish). Often much faster, but still
+   O(max(piles) * n) worst case (one huge pile, h = n).
+3. Optimal    — notice feasible(k) is monotonic: if k works, every k' > k
+   works, so the answers look like F F F F T T T T over k. Binary search the
+   first True over [1, max(piles)]: O(n log max(piles)). The search range is
+   the answer space, not the array.
 
 Loop invariant (first_true): every x < lo has pred(x) False and pred(hi) is
 True (hi starts one past the range as a sentinel). The gap shrinks every step,
@@ -90,6 +93,14 @@ def brute_force(piles: list[int], h: int) -> int:
     return k
 
 
+def scan_from_lower_bound(piles: list[int], h: int) -> int:
+    """Rung 2: linear scan, but starting at ceil(sum / h)."""
+    k = max(1, -(-sum(piles) // h))
+    while hours_needed(piles, k) > h:
+        k += 1
+    return k
+
+
 def solve(piles: list[int], h: int) -> int:
     return first_true(1, max(piles), lambda k: hours_needed(piles, k) <= h)
 
@@ -138,7 +149,8 @@ def main() -> None:
     print("piles", piles, "h", h)
     for k in range(1, 8):
         print(f"  k={k}: hours={hours_needed(piles, k):>2} feasible={hours_needed(piles, k) <= h}")
-    print("min rate (binary search):", solve(piles, h), " brute:", brute_force(piles, h))
+    print("min rate (binary search):", solve(piles, h), " brute:", brute_force(piles, h),
+          " scan from ceil(sum/h):", scan_from_lower_bound(piles, h))
     print("min rate [30,11,23,4,20], h=5:", solve([30, 11, 23, 4, 20], 5))
     print("min rate [30,11,23,4,20], h=6:", solve([30, 11, 23, 4, 20], 6))
     print("wrong floor-hours rate:", wrong_floor_hours(piles, h), "(too small)")

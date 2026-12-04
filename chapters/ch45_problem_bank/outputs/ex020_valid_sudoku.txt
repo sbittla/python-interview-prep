@@ -1,0 +1,6 @@
+valid example: valid=True, first conflict=None
+invalid example: valid=False, first conflict=(3, 0)
+empty: valid=True, first conflict=None
+box-only duplicate: valid=False, first conflict=(1, 2)
+three sweeps agree: True
+minimal agrees: True

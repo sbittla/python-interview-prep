@@ -1,0 +1,8 @@
+bills=[5, 5, 5, 10, 20] -> first unservable index -1
+bills=[5, 5, 10, 10, 20] -> first unservable index 4
+bills=[10] -> first unservable index 0
+bills=[] -> first unservable index -1
+bills=[5, 10, 5, 20, 5, 20] -> first unservable index 5
+bills=[5, 5, 5, 5, 20, 20, 20] -> first unservable index 5
+brute force agrees: True
+minimal version: 8

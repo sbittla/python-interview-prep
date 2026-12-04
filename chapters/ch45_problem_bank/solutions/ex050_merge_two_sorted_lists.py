@@ -106,7 +106,7 @@ def solve(a: ListNode | None, b: ListNode | None) -> ListNode | None:
 
 
 # Minimal interview version
-def interview_version(a, b):
+def minimal(a, b):
     dummy = tail = ListNode()
     while a and b:
         if a.val <= b.val:
@@ -122,7 +122,7 @@ def main() -> None:
     cases = [([1, 3, 5], [2, 3, 6]), ([], [0]), ([], []), ([1, 2], [10, 20, 30]), ([-3, 0], [-5, 0])]
     for a, b in cases:
         print(f"merge {a} + {b} -> {to_list(solve(build(a), build(b)))}")
-    print(f"interview version: {to_list(interview_version(build([1, 4]), build([2, 3])))}")
+    print(f"minimal: {to_list(minimal(build([1, 4]), build([2, 3])))}")
 
 
 if __name__ == "__main__":

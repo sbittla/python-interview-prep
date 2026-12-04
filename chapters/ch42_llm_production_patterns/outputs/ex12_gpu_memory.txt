@@ -1,0 +1,26 @@
+Assumptions: bytes/param {'fp32': 4.0, 'fp16': 2.0, 'bf16': 2.0, 'int8': 1.0, 'int4': 0.5} | KV = 2·L·kv_heads·head_dim·seq·batch·bytes | excludes activations and overhead | GiB = 2^30
+
+example-8b (made up): KV per token fp16 = 128 KiB
+  weights fp16   14.9 GiB
+  weights int8   7.45 GiB
+  weights int4   3.73 GiB
+  KV fp16 seq 4096 batch 8 = 4.0 GiB
+  24 GiB GPU, weights fp16, KV fp16, seq 4096, 10% reserve -> max batch 13
+  24 GiB GPU, weights int4, KV fp16, seq 4096, 10% reserve -> max batch 35
+  80 GiB GPU, weights fp16, KV fp16, seq 4096, 10% reserve -> max batch 114
+
+example-13b-mha (made up): KV per token fp16 = 800 KiB
+  weights fp16  24.21 GiB
+  weights int8  12.11 GiB
+  weights int4   6.05 GiB
+  KV fp16 seq 4096 batch 8 = 25.0 GiB
+  24 GiB GPU, weights fp16, KV fp16, seq 4096, 10% reserve -> max batch 0
+  24 GiB GPU, weights int4, KV fp16, seq 4096, 10% reserve -> max batch 4
+  80 GiB GPU, weights fp16, KV fp16, seq 4096, 10% reserve -> max batch 15
+
+GB vs GiB for 8e9 fp16 weights: 16.0 GB = 14.9 GiB
+LoRA r=8 on one 4096x4096 matrix: 65,536 trainable vs 16,777,216 (0.39%)
+LoRA r=16 on q,k,v,o of example-8b: 13,631,488 params (0.170% of 8e9)
+int8 group=None: first four -> [0.0, 0.0, 0.0, 0.0], their max error 0.0300, outlier -> 8
+int4 group=None: first four -> [0.0, 0.0, 0.0, 0.0], their max error 0.0300, outlier -> 8
+int4 group=4: first four -> [0.0086, -0.0214, 0.0129, 0.03], their max error 0.0021, outlier -> 8

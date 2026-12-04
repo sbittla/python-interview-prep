@@ -10,6 +10,7 @@
 (b) target=30: staircase=True brute=True
 (b) target=18: staircase=True brute=True
 (b) target= 0: staircase=False brute=False
+(b) flatten-search(wrong) on [[1,4],[2,5]] for 2: False  staircase: True
 (c) all k: [1, 5, 9, 10, 11, 12, 13, 13, 15]
 (c) heap agrees: [1, 5, 9, 10, 11, 12, 13, 13, 15]
 empty matrix: False False False

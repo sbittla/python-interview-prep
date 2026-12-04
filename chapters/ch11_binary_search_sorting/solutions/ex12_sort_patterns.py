@@ -36,6 +36,16 @@ Approach ladder
 (d) 1. Try every h from n down: O(n^2). 2. Sort descending, scan: O(n log n).
     3. Counting buckets capped at n: O(n).
 
+Wrong-but-tempting
+------------------
+- (a) Plain descending string sort: "30" > "3" as strings, giving "303"
+  instead of "330" (see wrong_string_sort).
+- (a) Forgetting the all-zeros case: [0, 0] must give "0", not "00".
+- (b) `start < last_end` instead of `<=`: touching intervals [1, 4], [4, 5]
+  stay separate. Assigning `last_end = end` instead of max(...) shrinks the
+  merged interval when the new one is nested.
+- (c) `reverse=True` on the whole tuple key reverses every component, not just salary.
+
 Follow-ups
 ----------
 - Why is the comparator in (a) a valid total order? (a+b > b+a is transitive;
@@ -72,6 +82,11 @@ def solve(nums: list[int]) -> str:
     strs.sort(key=cmp_to_key(cmp))
     result = "".join(strs)
     return "0" if result and result[0] == "0" else result
+
+
+def wrong_string_sort(nums: list[int]) -> str:
+    """Wrong-but-tempting: sort the strings descending."""
+    return "".join(sorted(map(str, nums), reverse=True))
 
 
 def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:
@@ -121,8 +136,7 @@ def h_index_counting(citations: list[int]) -> int:
 def main() -> None:
     for nums in ([10, 2], [3, 30, 34, 5, 9], [0, 0], [1], [121, 12]):
         print(f"largest number {nums}: {solve(nums)!r} brute={brute_force(nums)!r}")
-    wrong = "".join(sorted(map(str, [3, 30, 34, 5, 9]), reverse=True))
-    print("wrong (plain string sort):", wrong)
+    print("wrong (plain string sort):", wrong_string_sort([3, 30, 34, 5, 9]))
     print("merge:", merge_intervals([[1, 3], [8, 10], [2, 6], [15, 18]]))
     print("merge touching:", merge_intervals([[1, 4], [4, 5]]))
     print("merge nested:", merge_intervals([[1, 10], [2, 3], [4, 5]]))

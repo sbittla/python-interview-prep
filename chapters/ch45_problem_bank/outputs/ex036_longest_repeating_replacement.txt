@@ -1,0 +1,10 @@
+'ABAB' k=2 -> 4
+'AABABBA' k=1 -> 4
+'ABCD' k=0 -> 1
+'' k=2 -> 0
+'ZZZZ' k=0 -> 4
+'ABBBCCCCAB' k=2 -> 6
+'AB' k=5 -> 2
+brute force agrees: True
+per-letter windows agree: True
+minimal version: 6

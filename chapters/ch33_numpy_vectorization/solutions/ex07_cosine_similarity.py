@@ -23,11 +23,16 @@ Hints
 - cos(a, b) = a·b / (||a|| ||b||). Normalise rows once, then one matmul gives every pair.
 - ``np.linalg.norm(A, axis=1, keepdims=True)``; replace zero norms by 1 before dividing.
 
-Approach ladder
----------------
-1. Brute force — double loop computing a·b / (|a||b|) per pair: O(mnd), recomputes norms m*n times.
-2. Improved   — precompute norms, loop over pairs: still Python-level O(mn).
-3. Optimal    — L2-normalise rows, ``A_hat @ B_hat.T``: O(mnd) in BLAS. Top-k with argpartition.
+Approach ladder (cosine_similarity_matrix)
+------------------------------------------
+1. Brute force — double loop computing a.b / (|a||b|) per pair: O(mnd) time, recomputes both norms
+   for every pair (another O(mnd)), O(mn) memory, all in Python.
+2. Improved   — precompute the m + n norms once (O((m+n)d)), then loop over pairs: still m*n
+   Python iterations. Why move up from 1: stop recomputing norms.
+3. Optimal    — L2-normalise rows (O((m+n)d)), then ``A_hat @ B_hat.T``: O(mnd) in BLAS, O(mn)
+   memory. Why move up from 2: one matmul replaces m*n Python steps.
+``top_k_similar`` here sorts all n scores with ``np.lexsort`` (O(n log n)) to get an exact tie
+rule; for k << n use ``argpartition`` first (O(n + k log k), as in ex02).
 
 Follow-ups
 ----------
@@ -54,6 +59,17 @@ def cosine_loop(A, B):
     return out
 
 
+def cosine_precomputed_norms(A, B):
+    A, B = np.asarray(A, float), np.asarray(B, float)
+    na, nb = np.linalg.norm(A, axis=1), np.linalg.norm(B, axis=1)
+    out = np.zeros((len(A), len(B)))
+    for i in range(len(A)):
+        for j in range(len(B)):
+            if na[i] and nb[j]:
+                out[i, j] = A[i] @ B[j] / (na[i] * nb[j])
+    return out
+
+
 def cosine_similarity_matrix(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     S = _normalize_rows(A) @ _normalize_rows(B).T
     return np.clip(S, -1.0, 1.0)
@@ -73,6 +89,7 @@ def main() -> None:
     S = cosine_similarity_matrix(A, B)
     print("S =\n", S, sep="")
     print("loop agrees:", np.allclose(S, cosine_loop(A, B)))
+    print("precomputed-norm loop agrees:", np.allclose(S, cosine_precomputed_norms(A, B)))
     print("zero-vector row is all 0:", np.all(S[2] == 0))
 
     print("\n== tiny retrieval demo ==")

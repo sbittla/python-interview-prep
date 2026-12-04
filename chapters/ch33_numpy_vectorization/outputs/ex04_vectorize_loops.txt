@@ -14,10 +14,16 @@ vectorised: 8456  loop: 8456
 
 == running_max_drawdown ==
 tiny example: 4.5
-vectorised: 147.2004  loop: 147.2004
+vectorised: 147.2004  loop: 147.2004  itertools.accumulate: 147.2004
+maximum.accumulate faster than python loop        : True
+maximum.accumulate faster than itertools.accumulate: True
 empty: 0.0
 
 == np.vectorize is still a loop ==
 np.vectorize equal: True
 np.select faster than np.vectorize: True
 np.select faster than python loop : True
+
+== np.where evaluates both branches ==
+np.where(v > 0, np.log(v), 0): [0.     0.     1.3863]
+np.log(v, out=zeros, where=v>0): [0.     0.     1.3863]

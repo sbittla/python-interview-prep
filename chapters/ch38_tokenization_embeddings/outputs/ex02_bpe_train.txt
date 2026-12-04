@@ -27,3 +27,6 @@ longest tokens: [b' keyboard', b' restarts', b' program', b' quickly', b' rabbit
 
 tokens before: 6231  after: 2717  bytes/token: 2.29
 toy 'aaab aaab' merges: [b'aa', b'ab', b'aaab']
+tie at step 2: (a,b)=(97, 98) beats (aa,a)=(256, 97)
+naive rung gives the same merges: True
+empty corpus: []  one char: []

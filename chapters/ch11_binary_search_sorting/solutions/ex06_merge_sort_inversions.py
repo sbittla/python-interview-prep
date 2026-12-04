@@ -111,6 +111,19 @@ def brute_force_inversions(nums: list) -> int:
     return sum(1 for i in range(n) for j in range(i + 1, n) if nums[i] > nums[j])
 
 
+def insertion_inversions(nums: list) -> int:
+    """Rung 2: every shift in insertion sort undoes exactly one inversion. O(n^2) worst."""
+    a, shifts = list(nums), 0
+    for i in range(1, len(a)):
+        x, j = a[i], i - 1
+        while j >= 0 and a[j] > x:
+            a[j + 1] = a[j]
+            shifts += 1
+            j -= 1
+        a[j + 1] = x
+    return shifts
+
+
 def count_inversions(nums: list) -> int:
     def sort_count(a: list) -> tuple[list, int]:
         if len(a) <= 1:
@@ -172,6 +185,7 @@ def main() -> None:
     print("stable order by grade:", [name for name, _ in by_grade])
     for arr in ([2, 4, 1, 3, 5], [5, 4, 3, 2, 1], [1, 2, 3], [1, 1, 1], [3, 1, 3, 1], []):
         print(f"inversions {arr}: merge={count_inversions(arr)} brute={brute_force_inversions(arr)}"
+              f" insertion={insertion_inversions(arr)}"
               f" strict-less(wrong)={wrong_strict_less(arr)}")
 
 

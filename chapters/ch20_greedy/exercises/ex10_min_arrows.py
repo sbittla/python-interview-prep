@@ -39,6 +39,13 @@ Follow-ups
 from __future__ import annotations
 
 import heapq
+from functools import lru_cache
+from itertools import combinations
+
+
+def min_arrows_brute(balloons: list[list[int]]) -> int:
+    """Try subsets of right ends, smallest first. Exponential; for checking only."""
+    raise NotImplementedError("TODO")
 
 
 def min_arrows(balloons: list[list[int]]) -> int:
@@ -53,13 +60,18 @@ def min_rooms(meetings: list[tuple[int, int]]) -> int:
     raise NotImplementedError("TODO")
 
 
+def min_boats_brute(weights: list[int], limit: int) -> int:
+    """Try every pairing recursively (memoise on the sorted remainder)."""
+    raise NotImplementedError("TODO")
+
+
 def min_boats(weights: list[int], limit: int) -> int:
     raise NotImplementedError("TODO")
 
 
 def main() -> None:
     balloons = [[10, 16], [2, 8], [1, 6], [7, 12]]
-    print("balloons", balloons, "-> arrows", min_arrows(balloons))
+    print("balloons", balloons, "-> arrows", min_arrows(balloons), "(brute", str(min_arrows_brute(balloons)) + ")")
     print("touching [[1,2],[2,3]] -> arrows", min_arrows([[1, 2], [2, 3]]), "(closed intervals share x=2)")
     print("empty -> arrows", min_arrows([]))
     print()
@@ -67,7 +79,7 @@ def main() -> None:
         print(f"meetings {m} -> rooms {min_rooms(m)} (brute {min_rooms_brute(m)})")
     print()
     for w, lim in (([3, 2, 2, 1], 3), ([1, 2], 3), ([3, 5, 3, 4], 5), ([5, 1, 4, 2], 6)):
-        print(f"weights {w} limit {lim} -> boats {min_boats(w, lim)}")
+        print(f"weights {w} limit {lim} -> boats {min_boats(w, lim)} (brute {min_boats_brute(w, lim)})")
 
 
 if __name__ == "__main__":

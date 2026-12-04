@@ -1,0 +1,13 @@
+SAMPLE: KeyError: 'price' | blame: ('app/pricing.py', 5, 'unit_price') | depth: 3
+
+explicit cause (raise ... from):
+  [cause  ] json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  [final  ] ValueError: bad config: Expecting property name enclosed in double quotes
+  frames: ['ex08_stack_traces.py:capture', 'ex08_stack_traces.py:port_of', 'ex08_stack_traces.py:load_config']
+  blame:  load_config line 126 | origin: load_config line 124
+
+error inside an except block:
+  [context] KeyError: 'port'
+  [final  ] ValueError: invalid literal for int() with base 10: 'default'
+  frames: ['ex08_stack_traces.py:capture', 'ex08_stack_traces.py:port_of']
+  blame:  port_of line 133 | origin: port_of line 131

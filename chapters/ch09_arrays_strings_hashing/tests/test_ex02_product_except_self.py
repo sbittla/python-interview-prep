@@ -24,3 +24,10 @@ def test_random_against_brute(load):
         nums = [rng.randint(-3, 3) for _ in range(rng.randint(2, 8))]
         expected = [math.prod(nums[:i] + nums[i + 1:]) for i in range(len(nums))]
         assert m.solve(nums) == expected == m.brute_force(nums) == m.with_division(nums)
+
+
+def test_plain_division_is_wrong_with_zero(load):
+    m = load("ex02_product_except_self")
+    assert m.wrong_plain_division([1, 2, 3, 4]) == [24, 12, 8, 6]   # fine without zeros
+    with pytest.raises(ZeroDivisionError):
+        m.wrong_plain_division([2, 0, 5])

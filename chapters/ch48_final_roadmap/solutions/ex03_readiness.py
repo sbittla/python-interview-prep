@@ -84,7 +84,7 @@ def validate(ratings: dict[str, int]) -> None:
     for area, r in ratings.items():
         if area not in AREAS:
             raise ValueError(f"unknown area {area!r}")
-        if not isinstance(r, int) or not 0 <= r <= 4:
+        if isinstance(r, bool) or not isinstance(r, int) or not 0 <= r <= 4:  # bool is an int
             raise ValueError(f"{area}: rating must be an int 0-4, got {r!r}")
 
 

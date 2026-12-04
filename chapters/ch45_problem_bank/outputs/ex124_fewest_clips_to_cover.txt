@@ -1,0 +1,8 @@
+T=10 clips=[[0, 2], [4, 6], [8, 10], [1, 9], [1, 5], [5, 9]] -> 3
+T=5 clips=[[0, 1], [1, 2]] -> -1
+T=5 clips=[[0, 4], [2, 8]] -> 2
+T=0 clips=[[1, 3]] -> 0
+T=9 clips=[[0, 3], [4, 9]] -> -1
+T=6 clips=[[0, 2], [2, 4], [4, 6]] -> 3
+brute force agrees: True
+minimal version (array of reaches, needs small T): 3

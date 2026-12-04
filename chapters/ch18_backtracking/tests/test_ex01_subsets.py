@@ -20,3 +20,12 @@ def test_results_are_independent_copies(load):
     got = m.solve([1, 2])
     got[0].append(99)
     assert [99] not in got[1:]
+
+
+def test_no_aliasing_and_input_untouched(load):
+    m = load("ex01_subsets")
+    nums = [3, 1, 2]
+    got = m.solve(nums)
+    assert nums == [3, 1, 2]
+    assert len({id(s) for s in got}) == len(got)      # every subset is its own list
+    assert all(s == [x for x in nums if x in s] for s in got)   # input order kept inside

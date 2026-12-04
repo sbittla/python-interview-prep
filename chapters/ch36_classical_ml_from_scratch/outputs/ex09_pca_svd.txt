@@ -1,0 +1,18 @@
+explained variance ratio: [0.8917, 0.1052, 0.0012, 0.0011, 0.0008]
+cumulative: [0.8917, 0.9969, 0.9981, 0.9992, 1.0]
+k for 99% variance: 2
+SVD and covariance-eig components agree: True
+power iteration agrees: True
+components orthonormal: True
+  k=1 reconstruction mse=0.210902
+  k=2 reconstruction mse=0.006016
+  k=3 reconstruction mse=0.003619
+  k=4 reconstruction mse=0.001542
+  k=5 reconstruction mse=0.000000
+|cos(uncentred top direction, mean)| = 0.9994
+|cos(centred top direction, mean)|   = 0.1298
+true smallest variance      : 1.0064e-18
+via SVD of centred data     : 1.0036e-18
+via eigh of covariance      : 3.4694e-18
+k > min(n, d): k must be in [1, 3], got 4
+constant data ratios: [0.0, 0.0]

@@ -1,0 +1,9 @@
+single in [1, 1, 2, 3, 3, 4, 4, 8, 8]: 2
+single in [3, 3, 7, 7, 10, 11, 11]: 10
+single in [5]: 5
+single in [0, 1, 1]: 0
+single in [-4, -4, -1, -1, 6]: 6
+single in [2, 2, 9]: 9
+brute force (xor) agrees: True
+pair walk agrees: True
+minimal version (mid ^ 1 trick): 4

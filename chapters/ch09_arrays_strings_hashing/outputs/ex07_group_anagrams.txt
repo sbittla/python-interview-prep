@@ -1,4 +1,5 @@
 groups: [['ate', 'eat', 'tea'], ['bat'], ['nat', 'tan']]
 agree : True
 edge  : [] [['']] [['', ''], ['a']]
+set-key(wrong): [['aab', 'ab', 'abb']] vs [['aab'], ['ab'], ['abb']]
 key   : eilnst (1, 1, 0)

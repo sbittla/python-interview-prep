@@ -82,7 +82,8 @@ def main() -> None:
         print(f"{strs!s:<22} -> {enc!r:<22} round-trip ok: {decode(enc) == strs}")
     tricky = ["a,b", "c\\", "", ","]
     print("escaped:", repr(escape_encode(tricky)), "round-trip ok:", escape_decode(escape_encode(tricky)) == tricky)
-    print("naive comma join breaks:", naive_decode(naive_encode(["a,b", "c"])), "and [] ->", naive_decode(naive_encode([])))
+    print("naive comma join breaks: ['a,b', 'c'] ->", naive_decode(naive_encode(["a,b", "c"])),
+          "; [] ->", naive_decode(naive_encode([])))
     for s in ["aaabcc", "abc", "", "aaaaaaaaaaaab"]:
         print(f"rle {s!r:<16} -> {rle_encode(s)!r:<10} back ok: {rle_decode(rle_encode(s)) == s}")
 

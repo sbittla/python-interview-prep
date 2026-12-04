@@ -38,3 +38,18 @@ def test_manual_for(load):
     m = load("ex02_custom_iterators")
     assert m.manual_for("abc") == ["a", "b", "c"]
     assert m.manual_for([]) == []
+
+
+def test_steprange_stores_no_values(load):
+    m = load("ex02_custom_iterators")
+    big = m.StepRange(0, 10**18, 7)
+    assert len(big) == len(range(0, 10**18, 7))
+    it = iter(big)
+    assert [next(it), next(it)] == [0, 7]
+
+
+def test_countdown_partial_consumption(load):
+    m = load("ex02_custom_iterators")
+    c = m.Countdown(5)
+    assert next(c) == 5
+    assert list(c) == [4, 3, 2, 1]

@@ -1,0 +1,9 @@
+k=2 w=0 profits=[1, 2, 3] capital=[0, 1, 1] -> 4
+k=3 w=0 profits=[1, 2, 3] capital=[0, 1, 2] -> 6
+k=1 w=0 profits=[5] capital=[1] -> 0
+k=10 w=1 profits=[1, 1, 1] capital=[0, 1, 2] -> 4
+k=2 w=5 profits=[0, 0, 7] capital=[5, 5, 6] -> 5
+chain of 100000 unit projects -> 100000
+brute force agrees: True
+greedy scan agrees: True
+minimal: 6

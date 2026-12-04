@@ -27,9 +27,13 @@ Hints
 
 Approach ladder
 ---------------
-1. Recursive function that builds and concatenates lists — O(n * depth) copying, eager.
-2. Recursive generator with ``yield from`` — O(n) items, lazy, but Python recursion depth ~1000.
-3. Iterative generator with a stack of iterators — O(n), lazy, depth limited only by memory.
+(n = atoms, c = containers, d = maximum depth)
+1. Recursive function that builds and concatenates lists — eager; ``out = out + sub`` copies the
+   accumulated list for every child, O(n^2) on a wide flat list.
+2. Recursive generator with ``yield from`` — lazy, O(d) memory, but each item is handed up
+   through every enclosing generator: O((n + c) * d) time, and depth > ~1000 hits RecursionError.
+3. Iterative generator with a stack of iterators — lazy, O(n + c) time (each item yielded once),
+   O(d) memory, depth limited only by memory.
 
 Follow-ups
 ----------

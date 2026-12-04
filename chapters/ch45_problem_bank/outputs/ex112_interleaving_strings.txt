@@ -1,0 +1,10 @@
+a='aabcc'  b='dbbca'  c='aadbbcbcac'  -> True
+a='aabcc'  b='dbbca'  c='aadbbbaccc'  -> False
+a=''       b=''       c=''            -> True
+a=''       b='abc'    c='abc'         -> True
+a='a'      b='b'      c='abx'         -> False
+a='ab'     b='ac'     c='acab'        -> True
+a='abc'    b='abc'    c='aabbcc'      -> True
+100 a's + (99 a's then b) vs c ending in 'ba': True
+same strings, c starting with 'b': False
+all rungs agree on the small cases: True

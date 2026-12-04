@@ -35,6 +35,15 @@ Approach ladder
     3. Binary search on the VALUE: count entries <= x with a staircase walk
     (O(m + n)) and find the first x whose count >= k. O((m+n) log(max-min)).
 
+Wrong-but-tempting
+------------------
+- Using the virtual-1D search of (a) on a matrix with only guarantee (b):
+  [[1, 4], [2, 5]] flattened is [1, 4, 2, 5], which is not sorted, so
+  searching for 2 misses it (see wrong_flatten_search).
+- Mapping index i to (i // m, i % m) with m = number of ROWS: correct only
+  for square matrices. Divide by the number of columns.
+- (c) Returning mid instead of lo: mid need not be a matrix value.
+
 Follow-ups
 ----------
 - Why top-right and not top-left? From top-left both moves increase the value,
@@ -67,6 +76,11 @@ def solve(matrix: list[list[int]], target: int) -> bool:
         else:
             hi = mid - 1
     return False
+
+
+def wrong_flatten_search(matrix: list[list[int]], target: int) -> bool:
+    """Wrong-but-tempting: assumes guarantee (a) on a (b)-style matrix."""
+    return solve(matrix, target)
 
 
 def search_staircase(matrix: list[list[int]], target: int) -> bool:
@@ -127,6 +141,9 @@ def main() -> None:
          [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]]
     for t in (5, 20, 30, 18, 0):
         print(f"(b) target={t:>2}: staircase={search_staircase(b, t)} brute={brute_force(b, t)}")
+    print("(b) flatten-search(wrong) on [[1,4],[2,5]] for 2:",
+          wrong_flatten_search([[1, 4], [2, 5]], 2),
+          " staircase:", search_staircase([[1, 4], [2, 5]], 2))
     c = [[1, 5, 9], [10, 11, 13], [12, 13, 15]]
     print("(c) all k:", [kth_smallest(c, k) for k in range(1, 10)])
     print("(c) heap agrees:", [kth_smallest_heap(c, k) for k in range(1, 10)])

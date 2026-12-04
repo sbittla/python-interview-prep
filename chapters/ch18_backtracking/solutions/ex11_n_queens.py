@@ -33,8 +33,9 @@ Approach ladder
    test the diagonals: n! candidates, O(n * n!) — 40,320 boards for n = 8.
 2. Improved   — row-by-row backtracking that checks the partial board by scanning earlier queens:
    prunes dead prefixes early, but each check costs O(n).
-3. Optimal    — the same with column/diagonal sets: O(1) per check; exponential but tiny in
-   practice (about 2,000 calls for n = 8). Bitmasks make count() faster still.
+3. Optimal    — the same with column/diagonal sets: O(1) per check, O(n) extra space; still
+   exponential (bounded by O(n!) leaves) but small in practice: 2,057 calls for n = 8.
+   count() replaces the sets with three int bitmasks and enumerates only safe columns.
 
 Follow-ups
 ----------

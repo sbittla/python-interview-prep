@@ -47,7 +47,7 @@ Hints
 
 Follow-ups
 ----------
-- How would you mock a *streaming* model? (Yield the scripted text in chunks — see Ch. 42.)
+- How would you mock a *streaming* model? (Yield the scripted text in chunks; streaming parsers are §42.5.)
 - How do you keep scripts in sync with prompt changes? (Golden-transcript tests.)
 """
 from __future__ import annotations

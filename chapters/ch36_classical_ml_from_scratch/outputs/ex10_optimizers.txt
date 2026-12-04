@@ -1,0 +1,17 @@
+f(w) = 0.5*(w0^2 + 50*w1^2), start [10.0, 1.0] - steps until f stays < 1e-6 (of 500):
+  SGD lr=0.039                   steps=223  final f=2.64e-16
+  SGD lr=0.041 (> 2/50)          steps=None  final f=3.87e+22
+  Momentum lr=0.039 beta=0.9     steps=168  final f=5.46e-22
+  Momentum lr=0.0614 beta=0.566  steps=46  final f=4.32e-117
+  RMSprop lr=0.06                steps=308  final f=2.94e-22
+  RMSprop lr=1.0                 steps=None  final f=0.00309
+  Adam lr=0.3                    steps=176  final f=6.54e-22
+Adam first step with bias correction   : [-0.1, 0.1]
+Adam first step without bias correction: [-0.3162, 0.3161]
+Adam first step, gradient x1000        : [-0.1, 0.1]
+after 200 steps, Adam+L2: [0.9805, 0.0156]  AdamW: [0.8042, 0.8186]  (1-lr*wd)^200 = 0.8186
+SGD: L2-in-gradient == decoupled decay: True
+closed form [w, b]: [2.0504, -3.0155, 0.4798, 4.0389]
+  SGD lr=0.01       max |theta - closed form| = 0.0029
+  Momentum lr=0.01  max |theta - closed form| = 0.0380
+  Adam lr=0.01      max |theta - closed form| = 0.0035

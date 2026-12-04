@@ -25,6 +25,8 @@ Hints
 -----
 - Call ``iter()`` once, then repeatedly ``list(islice(it, n))`` until you get an empty list.
 - The walrus operator ``:=`` makes this loop a one-liner condition.
+- ``chunked([1], 0)`` must raise immediately, not on the first ``next()``: validate in a plain
+  function, then return a generator from a helper.
 
 Approach ladder
 ---------------
@@ -65,10 +67,17 @@ def chunked_manual(iterable: Iterable, n: int) -> Iterator[list]:
 
 
 def chunked(iterable: Iterable, n: int) -> Iterator[list]:
-    """Rung 3: islice on one shared iterator."""
+    """Rung 3: islice on one shared iterator.
+
+    A plain function (not a generator) so a bad ``n`` raises at call time; inside a generator
+    function the check would run only on the first ``next()``.
+    """
     if n < 1:
         raise ValueError("n must be >= 1")
-    it = iter(iterable)
+    return _chunks(iter(iterable), n)
+
+
+def _chunks(it: Iterator, n: int) -> Iterator[list]:
     while chunk := list(islice(it, n)):
         yield chunk
 
@@ -91,9 +100,14 @@ def main() -> None:
     stream = chunked(count(), 5)  # infinite input, still fine
     print("infinite stream, first two chunks:", next(stream), next(stream))
     try:
-        list(chunked([1], 0))
+        chunked([1], 0)  # raises at call time, before any iteration
     except ValueError as exc:
-        print("ValueError:", exc)
+        print("ValueError at call time:", exc)
+    lazy_check = chunked_manual([1], 0)  # generator function: the check is deferred
+    try:
+        next(lazy_check)
+    except ValueError as exc:
+        print("chunked_manual raises only on next():", exc)
 
 
 if __name__ == "__main__":

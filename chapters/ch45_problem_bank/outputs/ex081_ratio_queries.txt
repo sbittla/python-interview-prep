@@ -1,0 +1,10 @@
+usd -> gbp: 0.4
+gbp -> usd: 2.5
+usd -> jpy: -1.0
+usd -> usd: 1.0
+jpy -> jpy: -1.0
+usd -> cad: -1.0
+aud -> cad: 0.909091
+10000-link chain c0 -> c10000: 1.0
+bfs per query agrees: True
+minimal: [0.4, 2.5, -1.0]

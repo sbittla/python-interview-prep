@@ -1,0 +1,15 @@
+n =     0: 0 squares
+n =     1: 1 squares
+n =     7: 4 squares
+n =    12: 3 squares
+n =    13: 2 squares
+n =    28: 4 squares
+n =    43: 3 squares
+n =   100: 1 squares
+n =  9999: 4 squares
+n = 10^12 + 7 (far beyond any DP): 4
+greedy on 12 would give 4 (9+1+1+1); optimal = 3
+brute force agrees n<=30: True
+tabulated agrees on samples: True
+solve matches a full table 0..3000: True
+memoised and minimal agree: True

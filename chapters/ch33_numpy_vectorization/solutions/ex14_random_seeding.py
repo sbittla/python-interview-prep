@@ -19,7 +19,10 @@ Examples
 
 Constraints
 -----------
-- Same seed ⇒ identical output on every run and machine (same NumPy major version).
+- Same seed ⇒ identical output on every run and machine for the same NumPy version. NumPy keeps
+  the bit generators' streams stable, but a ``Generator`` method's algorithm may change between
+  releases (NEP 19), so pin the version when bit-exact reproducibility matters.
+- 0 <= test_frac <= 1 (else ValueError); ``bootstrap_means`` needs a non-empty ``x``.
 
 Hints
 -----
@@ -27,13 +30,15 @@ Hints
 - ``rng.integers(0, n, size=(n_boot, n))`` draws all resample indices at once.
 - ``np.random.SeedSequence(seed).spawn(k)``.
 
-Approach ladder
----------------
-1. Brute force — ``random.sample`` / global ``np.random.seed``: hidden global state, any other
-   library call that draws numbers changes your split.
-2. Improved   — local ``Generator`` with a loop of ``rng.choice`` per bootstrap sample.
-3. Optimal    — local ``Generator`` + one (n_boot, n) index draw, ``x[idx].mean(axis=1)``.
-   For parallel work use ``SeedSequence.spawn`` instead of ``seed + i``.
+Approach ladder (bootstrap_means; B resamples of n values)
+---------------------------------------------------------
+1. Brute force — global ``np.random.seed`` + legacy calls in a loop: O(Bn) time, O(n) memory,
+   hidden global state: any other code that draws numbers changes your results.
+2. Improved   — local ``Generator`` with a loop of ``rng.choice`` per resample: O(Bn) time, O(n)
+   memory, B Python iterations. Why move up from 1: explicit, isolated state.
+3. Optimal    — local ``Generator`` + one (B, n) index draw, ``x[idx].mean(axis=1)``: O(Bn) time
+   in C but O(Bn) memory (chunk B if that is too large). Why move up from 2: no Python loop.
+   For parallel workers use ``SeedSequence.spawn`` instead of ``seed + i``.
 
 Follow-ups
 ----------
@@ -46,9 +51,11 @@ import numpy as np
 
 
 def train_test_indices(n: int, test_frac: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    if not 0.0 <= test_frac <= 1.0:
+        raise ValueError("test_frac must be in [0, 1]")
     rng = np.random.default_rng(seed)
     perm = rng.permutation(n)
-    n_test = int(round(n * test_frac))
+    n_test = int(round(n * test_frac))                  # round() is banker's: round(2.5) == 2
     return np.sort(perm[n_test:]), np.sort(perm[:n_test])
 
 
@@ -59,6 +66,8 @@ def bootstrap_means_loop(x, n_boot, seed):
 
 def bootstrap_means(x: np.ndarray, n_boot: int, seed: int) -> np.ndarray:
     x = np.asarray(x, dtype=float)
+    if x.size == 0:
+        raise ValueError("x must be non-empty")
     rng = np.random.default_rng(seed)
     idx = rng.integers(0, x.size, size=(n_boot, x.size))
     return x[idx].mean(axis=1)
@@ -101,6 +110,15 @@ def main() -> None:
     print("loop version SE close:", abs(loop.std() - bm.std()) < 0.02)
 
     print("\n== independent streams ==")
+    np.random.seed(5)
+    expected = np.random.random()
+    np.random.seed(5)
+    _ = np.random.random(3)                            # some other library draws first
+    print("global seed: another caller's draws change your number:", np.random.random() != expected)
+    first = np.random.default_rng(5).random()
+    mine = np.random.default_rng(5)
+    _ = np.random.random(3)                            # the same interference...
+    print("local Generator unaffected:", mine.random() == first)
     streams = independent_streams(99, 3)
     for i, g in enumerate(streams):
         print(f"worker {i}:", g.integers(0, 100, size=4))

@@ -1,0 +1,11 @@
+'Hi, Bob!'                           -> [('Hi', 0, 2), (',', 2, 3), ('Bob', 4, 7), ('!', 7, 8)]
+"don't  stop"                        -> [("don't", 0, 5), ('stop', 7, 11)]
+''                                   -> []
+'   \t\n'                            -> []
+"rock'n'roll dogs' 'quoted'"         -> [("rock'n'roll", 0, 11), ('dogs', 12, 16), ("'", 16, 17), ("'", 18, 19), ('quoted', 19, 25), ("'", 25, 26)]
+"a''b"                               -> [('a', 0, 1), ("'", 1, 2), ("'", 2, 3), ('b', 3, 4)]
+'café naïve COVID19 snake_case'      -> [('café', 0, 4), ('naïve', 5, 10), ('COVID19', 11, 18), ('snake_case', 19, 29)]
+'line1\nline2\tend.'                 -> [('line1', 0, 5), ('line2', 6, 11), ('end', 12, 15), ('.', 15, 16)]
+offsets exact: True
+brute force agrees: True
+minimal agrees: True

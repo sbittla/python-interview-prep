@@ -1,6 +1,6 @@
 """
 Exercise 12 — Sudoku solver                        [Tier: ◆ Extended]
-Chapter 18 · Pattern: constraint backtracking + most-constrained-cell heuristic · Target time: 35 min
+Chapter 18 · Pattern: constraint backtracking + MRV (most-constrained cell) · Target time: 35 min
 
 Problem
 -------

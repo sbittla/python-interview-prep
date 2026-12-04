@@ -19,7 +19,7 @@ def test_edge_cases(load, values, pos):
     m = load(NAME)
     head = m.build(values, pos)
     assert m.entry_index(head, m.solve(head)) == pos
-    assert m.entry_index(head, m.interview_version(head)) == pos
+    assert m.entry_index(head, m.minimal(head)) == pos
 
 
 def test_random_matches_brute_force(load):
@@ -29,4 +29,4 @@ def test_random_matches_brute_force(load):
         n = rng.randint(0, 30)
         pos = rng.randint(-1, n - 1) if n else -1
         head = m.build([rng.randint(0, 3) for _ in range(n)], pos)
-        assert m.solve(head) is m.brute_force(head)
+        assert m.solve(head) is m.brute_force(head) is m.minimal(head)

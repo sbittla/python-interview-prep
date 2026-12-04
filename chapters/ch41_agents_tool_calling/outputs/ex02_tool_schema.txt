@@ -43,7 +43,14 @@
         "description": "Restrict results to these tags."
       },
       "limit": {
-        "type": "integer",
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
         "description": "Maximum number of results.",
         "default": 3
       }
@@ -60,7 +67,9 @@
   get_weather({'city': 'Lisbon', 'unit': 'fahrenheit'}) -> {'city': 'Lisbon', 'temp': 66.2, 'unit': 'fahrenheit'}
   search_docs({'query': 'retry', 'tags': ['sre', 'api'], 'limit': 1}) -> ['doc:retry:api']
   get_weather({}) -> ToolArgumentError: get_weather: missing required argument(s) ['city']
-  get_weather({'city': 'Oslo', 'unit': 'kelvin'}) -> ToolArgumentError: get_weather: argument 'unit'='kelvin' is not ['celsius', 'fahrenheit']
+  get_weather({'city': 'Oslo', 'unit': 'kelvin'}) -> ToolArgumentError: get_weather: argument 'unit'='kelvin' is not one of ['celsius', 'fahrenheit']
   get_weather({'city': 'Oslo', 'country': 'NO'}) -> ToolArgumentError: get_weather: unexpected argument(s) ['country']
-  search_docs({'query': 'x', 'tags': ['a'], 'limit': True}) -> ToolArgumentError: search_docs: argument 'limit'=True is not integer
+  search_docs({'query': 'x', 'tags': ['a'], 'limit': True}) -> ToolArgumentError: search_docs: argument 'limit'=True is not integer or null
+  search_docs({'query': 'x', 'tags': ['a'], 'limit': None}) -> ['doc:x:a']
+  search_docs({'query': 'x', 'tags': 'a'}) -> ToolArgumentError: search_docs: argument 'tags'='a' is not array
   send_email({'to': 'a@b.c'}) -> ToolNotFound: unknown tool 'send_email'; available: ['get_weather', 'search_docs']

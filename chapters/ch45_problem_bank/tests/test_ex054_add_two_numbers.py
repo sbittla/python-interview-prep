@@ -20,7 +20,7 @@ def test_examples(load):
 def test_edge_cases(load, a, b, expected):
     m = load(NAME)
     assert m.to_list(m.solve(m.build(a), m.build(b))) == expected
-    assert m.to_list(m.interview_version(m.build(a), m.build(b))) == expected
+    assert m.to_list(m.minimal(m.build(a), m.build(b))) == expected
 
 
 def test_random_matches_brute_force(load):
@@ -33,3 +33,4 @@ def test_random_matches_brute_force(load):
         got = m.to_list(m.solve(m.build(a), m.build(b)))
         assert got == m.to_list(m.brute_force(m.build(a), m.build(b)))
         assert got == [int(c) for c in reversed(str(x + y))]
+        assert got == m.to_list(m.minimal(m.build(a), m.build(b)))

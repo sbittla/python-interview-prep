@@ -1,0 +1,14 @@
+PR on the real file: TypeError: '<' not supported between instances of 'float' and 'str' (files left open: 1)
+PR on clean rows:    [('eli', 5.0), ('cho', 10.0), ('ana', 20.0)]
+fixed, real file:    ([('cho', 55.0), ('ben', 52.5), ('ana', 50.0)], [5])
+
+[blocking] line 13 (correctness): `d[c] = amount` overwrites the previous total, so each customer keeps only their last order. Suggestion: `d[c] = d.get(c, 0) + amount` (or a Counter).
+[blocking] line 14 (correctness): The sort is ascending, so this returns the smallest spenders. Suggestion: sort by (-total, name) so ties are deterministic, or use heapq.nlargest.
+[blocking] line 9 (correctness): The bare `except: pass` does not skip the bad row: the loop goes on with `amount` still a string, so the header and 'dev,not-a-number' are stored as text and the sort crashes with TypeError. Suggestion: catch ValueError, record the row number and `continue`; skip the header explicitly.
+[should-fix] line 2 (safety): The file is not closed by a `with`, and `readlines()` loads it all into memory. Suggestion: `with open(path, newline='') as f:` and iterate with csv.reader.
+[should-fix] line 11 (complexity): `c not in l` is a list scan, O(customers) per row. Could the dict keys be the only customer collection? Then `l` disappears.
+[question] line 8 (correctness): Amounts are money: are float totals acceptable, or should we sum Decimal or integer cents so 0.1 + 0.2 cannot drift?
+[nit] line 3 (readability): `l` and `d` are hard to read (`l` looks like 1). Suggestion: `customers`, `totals`.
+
+planted defects found: 5/5; missed: []
+a nits-only review finds: []

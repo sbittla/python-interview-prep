@@ -1,0 +1,10 @@
+weights=[1, 2] limit=3 -> boats needed: 1
+weights=[3, 2, 2, 1] limit=3 -> boats needed: 3
+weights=[3, 5, 3, 4] limit=5 -> boats needed: 4
+weights=[] limit=4 -> boats needed: 0
+weights=[2, 2] limit=4 -> boats needed: 1
+weights=[5, 5, 5] limit=5 -> boats needed: 3
+weights=[1, 1, 1, 1, 1] limit=10 -> boats needed: 3
+brute force agrees: True
+counting version agrees: True
+minimal version: 4

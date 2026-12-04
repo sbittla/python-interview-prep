@@ -26,6 +26,15 @@ Approach ladder
    then n-1 times swap root with the last heap slot and sift_down.
    O(n log n) worst case, O(1) extra space. Not stable.
 
+Wrong-but-tempting
+------------------
+- Building the heap with sift_down from the ROOT forwards (i = 0, 1, 2, ...):
+  a large value deep in the tree can only rise once per sift, so the result
+  is not a heap (see wrong_build_forward: [1..7] ends with 3 at the root).
+- sift_down over the whole list instead of the shrinking prefix a[:end]: the
+  already-sorted tail is pulled back into the heap.
+- Using a min-heap and swapping the root to the end: the list comes out descending.
+
 Follow-ups
 ----------
 - Why is building a heap O(n), not O(n log n)? Most nodes are near the bottom
@@ -56,6 +65,12 @@ def sift_down(a: list, i: int, size: int) -> None:
 
 def build_max_heap(a: list) -> None:
     for i in range(len(a) // 2 - 1, -1, -1):   # last internal node down to the root
+        sift_down(a, i, len(a))
+
+
+def wrong_build_forward(a: list) -> None:
+    """Wrong-but-tempting: sift down from the root first."""
+    for i in range(len(a) // 2):              # bug: should run from len(a)//2 - 1 down to 0
         sift_down(a, i, len(a))
 
 
@@ -105,6 +120,9 @@ def main() -> None:
     b = [3, 9, 2, 1, 4, 5]
     build_max_heap(b)
     print("build_max_heap([3, 9, 2, 1, 4, 5]):", b, "valid heap:", is_max_heap(b))
+    w = [1, 2, 3, 4, 5, 6, 7]
+    wrong_build_forward(w)
+    print("wrong_build_forward([1..7]):", w, "valid heap:", is_max_heap(w))
     sample = [9, -2, 7, 7, 0, 15, -8, 3]
     print("in-place :", solve(sample))
     print("heapq    :", heap_sort_heapq(sample))

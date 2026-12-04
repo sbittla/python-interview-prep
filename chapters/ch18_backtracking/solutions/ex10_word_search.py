@@ -27,11 +27,12 @@ Hints
 Approach ladder
 ---------------
 1. Brute force — DFS from every cell carrying a `visited` set copied at each step.
-   O(R * C * 4^L) time and extra O(L) copies per step.
+   O(R * C * 4 * 3^(L-1) * L) time: the same tree, plus an O(L) copy per call.
 2. Optimal    — the same DFS with in-place marking (no copies) plus pruning:
    * letter-count check before searching at all;
    * if the last letter is rarer than the first, search for the reversed word (fewer start cells).
-   Worst case still O(R * C * 3^L) (after the first step there are at most 3 unvisited neighbours).
+   Worst case O(R * C * 4 * 3^(L-1)) time (after the first step at most 3 neighbours are
+   unvisited), O(L) recursion depth.
 
 Follow-ups
 ----------

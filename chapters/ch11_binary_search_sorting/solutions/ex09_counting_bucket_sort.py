@@ -32,6 +32,15 @@ Approach ladder
 3. Stable version — prefix-sum the counts to get each key's starting slot,
    then place records left to right. Stability is what radix sort relies on.
 
+Wrong-but-tempting
+------------------
+- Indexing counts[x] without subtracting min(nums): a negative x does not
+  raise, it silently counts into counts[-1], counts[-2], ... (Python negative
+  indexing), so [2, -1, 0] "sorts" to [0, 2, 2] (see wrong_no_offset).
+- Placing records right to left with starting slots (or left to right with
+  end slots): the result is sorted but no longer stable, which breaks radix sort.
+- Bucket index int(v * n_buckets) for v == 1.0 is out of range; clamp it.
+
 Follow-ups
 ----------
 - Bucket sort worst case: everything lands in one bucket -> cost of the inner sort.
@@ -57,6 +66,19 @@ def solve(nums: list[int]) -> list[int]:
     out = []
     for offset, c in enumerate(counts):
         out.extend([offset + lo] * c)
+    return out
+
+
+def wrong_no_offset(nums: list[int]) -> list[int]:
+    """Wrong-but-tempting: no offset for negatives; negative indices wrap silently."""
+    if not nums:
+        return []
+    counts = [0] * (max(nums) + 1)
+    for x in nums:
+        counts[x] += 1                        # bug: x < 0 writes near the END of counts
+    out = []
+    for value, c in enumerate(counts):
+        out.extend([value] * c)
     return out
 
 
@@ -112,6 +134,7 @@ def main() -> None:
     for x in data:
         counts[x - lo] += 1
     print("count array (value: count):", {v + lo: c for v, c in enumerate(counts)})
+    print("wrong_no_offset([2, -1, 0]):", wrong_no_offset([2, -1, 0]))
     students = [("ann", 2), ("bob", 0), ("cat", 2), ("dan", 1), ("eve", 0)]
     print("stable by grade:", counting_sort_stable(students, key=lambda r: r[1], k=3))
     vals = [0.78, 0.17, 0.39, 0.26, 0.72, 0.94, 0.21, 0.12, 0.23, 0.68]

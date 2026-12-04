@@ -24,3 +24,9 @@ def test_pruning_reduces_calls(load):
     a, b = {}, {}
     assert m.solve(15, 12, prune=False, stats=a) == m.solve(15, 12, prune=True, stats=b)
     assert b["calls"] < a["calls"]
+
+
+@pytest.mark.parametrize("n, k", [(4, 2), (6, 3), (7, 0), (5, 5)])
+def test_brute_force_and_unpruned_agree(load, n, k):
+    m = load("ex05_combinations")
+    assert m.brute_force(n, k) == m.solve(n, k, prune=False) == m.solve(n, k)

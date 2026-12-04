@@ -111,7 +111,7 @@ def solve(a: ListNode | None, b: ListNode | None) -> ListNode | None:
 
 
 # Minimal interview version
-def interview_version(a, b):
+def minimal(a, b):
     dummy = tail = ListNode()
     carry = 0
     while a or b or carry:
@@ -126,7 +126,7 @@ def main() -> None:
     cases = [([2, 4, 3], [5, 6, 4]), ([9, 9, 9], [1]), ([0], [0]), ([1, 8], [0]), ([5], [5])]
     for a, b in cases:
         print(f"{a} + {b} -> {to_list(solve(build(a), build(b)))}")
-    print(f"interview version: {to_list(interview_version(build([9, 9]), build([9])))}")
+    print(f"minimal: {to_list(minimal(build([9, 9]), build([9])))}")
 
 
 if __name__ == "__main__":

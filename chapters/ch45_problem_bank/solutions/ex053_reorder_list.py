@@ -135,7 +135,7 @@ def reordered(values: list[int], fn=None) -> list[int]:
 
 
 # Minimal interview version
-def interview_version(head):
+def minimal(head):
     if not head:
         return
     slow = fast = head
@@ -153,7 +153,7 @@ def interview_version(head):
 def main() -> None:
     for values in ([1, 2, 3, 4], [1, 2, 3, 4, 5], [], [1], [1, 2], list(range(10))):
         print(f"reorder {values} -> {reordered(values)}")
-    print(f"interview version: {reordered([1, 2, 3, 4, 5, 6], interview_version)}")
+    print(f"minimal: {reordered([1, 2, 3, 4, 5, 6], minimal)}")
 
 
 if __name__ == "__main__":
